@@ -1,0 +1,76 @@
+# Binary Sensor Alert
+
+Home Assistant automation blueprint that alerts one or more notification
+targets when a `binary_sensor` or `input_boolean` remains in a selected issue
+state for a configurable duration.
+
+## Requirements
+
+- Home Assistant `2024.10.0` or newer.
+- The Home Assistant Companion app and the `mobile_app` integration for mobile
+  notifications.
+
+## Installation
+
+1. Open **Settings → Automations & scenes → Blueprints**.
+2. Import `blueprints/automation/binary-sensor-alert.yaml` from this repository.
+3. Create an automation from **Binary Sensor Alert**.
+
+## Features
+
+- Delayed alert after the issue state persists for the configured duration.
+- Optional repeated notifications until the issue clears.
+- Home Assistant persistent notifications.
+- Mobile notifications for one or more Companion app devices.
+- Other `notify` targets selected through the Home Assistant target selector.
+- Optional clearing of Home Assistant and mobile notifications after recovery.
+- Additional conditions and custom actions for issue and recovery events.
+- Android notification options and iOS interruption levels.
+
+## Behavior
+
+The automation triggers after the selected entity has continuously remained in
+the configured issue state (`on` or `off`). The additional alert condition is
+checked immediately before notifications are sent. If repetition is enabled,
+the complete notification sequence runs again after the configured interval.
+
+When the entity leaves the issue state, the configured recovery delay is
+applied. If clearing is enabled, the persistent Home Assistant notification
+and mobile notifications are then removed. Other notify targets cannot be
+cleared automatically because they do not share a common notification-tag
+interface.
+
+The automation runs in `restart` mode. A new trigger interrupts an active
+repeat cycle, which prevents an old alert loop from continuing after a new
+state transition.
+
+## Inputs
+
+The blueprint supports a custom friendly name, templated title and message,
+click URL, notification targets, repeat timing, platform-specific mobile
+options, and custom actions. The notification title and message can use these
+variables:
+
+- `friendly_name`: the custom name or the entity/group name.
+- `initially_triggered_at`: timestamp captured when the alert run starts.
+
+For entity groups, the friendly name is built from entities currently in the
+issue state. The default mobile click URL is `/lovelace/ROOM`; replace it with
+a valid dashboard or deep link for your installation.
+
+## Troubleshooting
+
+- Check the entity state in **Developer tools → States** and confirm it matches
+  the configured issue state.
+- Confirm that the selected mobile devices expose the expected Companion app
+  notify services.
+- If an alert is not sent, test the additional condition independently in the
+  automation editor.
+
+## Version
+
+Current version: `0.1.0`.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).

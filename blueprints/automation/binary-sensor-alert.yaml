@@ -1,0 +1,407 @@
+blueprint:
+  name: Binary Sensor Alert
+  description: |
+    Notifies one or more targets when a binary sensor or input boolean remains
+    in an issue state for a configurable amount of time.
+
+    **Version:** `0.1.0`
+  domain: automation
+  author: ricfio
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    trigger_group:
+      name: 1. Trigger
+      icon: mdi:door-open
+      collapsed: false
+      input:
+        trigger_entity:
+          name: 🤖 Entity
+          description: |
+            The entity that will trigger the automation.
+            This must be a `binary_sensor` or `input_boolean`. (e.g., `binary_sensor.fridge`)
+          selector:
+            entity:
+              domain:
+                - binary_sensor
+                - input_boolean
+        friendly_name:
+          name: 🏷️ Custom Device Friendly Name
+          description: |
+            What should we call the entity in the notification? (e.g. Fridge).
+            Defaults to the entity friendly name if left empty. For groups, the
+            names of entities currently in the issue state are listed.
+          default: ""
+          selector:
+            text:
+        issue_state:
+          name: ⚠️ Issue State
+          description: |
+            The state that triggers the automation. Because this is a `binary_sensor`/`input_boolean`, it can only be on or off.
+            Use the [developer tools](https://www.home-assistant.io/docs/tools/dev-tools/#states) to find the correct setting.
+          default: "on"
+          selector:
+            select:
+              options:
+                - "on"
+                - "off"
+
+    alert_conditions:
+      name: 🟢 2. Alert Conditions
+      icon: mdi:alert-outline
+      collapsed: false
+      input:
+        condition_send_notification:
+          name: 🔍 Additional condition
+          description: Define a condition that is checked after the initial trigger before the notification is sent.
+          default: []
+          selector:
+            condition:
+        duration_issue_state:
+          name: ⏰ Time before alert
+          description: The amount of time that the device can be in the issue state before an alert is triggered.
+          default:
+            minutes: 10
+          selector:
+            duration:
+              enable_day: true
+
+    alert_clearing:
+      name: 🟢 3. Alert Clearing
+      icon: mdi:check-circle-outline
+      collapsed: true
+      input:
+        delete_notification:
+          name: 🗑️ Delete notification when not in issue state anymore.
+          description: |
+            Do you want the notification to be deleted automatically when the device state is not in the issue state anymore.
+          default: true
+          selector:
+            boolean:
+        duration_from_issue_state:
+          name: ⏰ Time from issue state before alert removal
+          description: |
+            The amount of time that the device has not been in the issue state before the alert gets removed.
+          default:
+            seconds: 5
+          selector:
+            duration:
+              enable_day: true
+
+    notification_content:
+      name: 🟢 4. Notification Content
+      icon: mdi:email-outline
+      collapsed: false
+      input:
+        notification_title:
+          name: 📢 Notification Title
+          description: The title of the notification.
+          default: "The {{ friendly_name }} was left open"
+          selector:
+            text:
+        notification_message:
+          name: 📬 Notification Message
+          description: |
+            The message of the notification.
+          default: "The {{ friendly_name }} was left open at {{ as_timestamp(initially_triggered_at) | timestamp_custom('%T', True) }}."
+          selector:
+            text:
+        notification_click_url:
+          name: 🔗 Click URL
+          description: |
+            Where the user will be taken if they tap the notification. (e.g., `/lovelace/kitchen`).
+            See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#opening-a-url) for details.
+          default: "/lovelace/ROOM"
+          selector:
+            text:
+
+    notify_hass:
+      name: 🟢 5. Home Assistant Notifications
+      icon: mdi:home-assistant
+      collapsed: false
+      input:
+        notify_hass_panel:
+          name: 🧾 Home Assistant (notification panel)
+          description: Also create a notification in the Home Assistant panel, dismissed when the issue clears.
+          default: true
+          selector:
+            boolean:
+
+    notify_mobile:
+      name: 🟢 6. Mobile Notifications
+      icon: mdi:cellphone-android
+      collapsed: false
+      input:
+        notify_mobile_devices:
+          name: 📲 Mobile Devices
+          description: |
+            Phones and tablets running the Companion app.
+            Supports full payload (tag, color, click URL) and automatic clearing.
+          default: []
+          selector:
+            device:
+              multiple: true
+              filter:
+                - integration: mobile_app
+
+    notify_others:
+      name: 🟢 7. Other Notify
+      icon: mdi:bell-outline
+      collapsed: false
+      input:
+        notify_others_conditions:
+          name: ⚠️ 🔇 Notification Restrictions
+          description: |
+            Conditions that must be met before sending notifications to other notify targets.
+            Useful for restricting notifications based on modes such as Silent Mode or Do Not Disturb.
+          default: []
+          selector:
+            condition:
+
+        notify_targets:
+          name: 🔔 Other Notify
+          description: |
+            Notify entities, areas or labels, called with notify.send_message.
+            Supports title and message only, not cleared automatically.
+          default: {}
+          selector:
+            target:
+              entity:
+                domain: notify
+
+    notification_repeating:
+      name: 🟢 8. Notification Repeating
+      icon: mdi:repeat
+      collapsed: true
+      input:
+        repeat_notification:
+          name: 🔁 Repeat Notification
+          description: Whether or not a notification should be repeated after a certain time.
+          default: false
+          selector:
+            boolean:
+        time_between_repeat_notification:
+          name: ⏳ Time Between Repeat
+          description: Time period after which the repeat notification is triggered.
+          default:
+            minutes: 10
+          selector:
+            duration:
+              enable_day: true
+
+    android_options:
+      name: 🟢 9. Android Notification Options
+      icon: mdi:bell-outline
+      collapsed: true
+      input:
+        notification_icon_warning:
+          name: 🚨 Notification Icon (Android Only)
+          description: |
+            The icon that is shown when the issue is reported. (e.g., `mdi:fridge-alert`) See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#opening-a-url) for details.
+          default: "alert"
+          selector:
+            select:
+              options:
+                - alert
+                - alert-circle
+                - door
+                - door-open
+                - motion-sensor
+                - fridge
+                - fridge-alert
+                - home
+                - home-alert
+                - home-assistant
+                - window-closed
+                - window-open
+                - window-open-variant
+        notification_color:
+          name: 🌈 Notification Color (Android Only)
+          description: The color of the notification. See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#notification-color) for details.
+          default: "red"
+          selector:
+            select:
+              options:
+                - "red"
+                - "orange"
+                - "yellow"
+                - "green"
+                - "blue"
+                - "purple"
+        notification_persistent:
+          name: 📌 Persistent Notification (Android Only)
+          description: The notification cannot be closed manually. See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#persistent-notification) for details.
+          default: false
+          selector:
+            boolean:
+
+    ios_options:
+      name: 🟢 10. iOS Notification Options
+      icon: mdi:bell-outline
+      collapsed: true
+      input:
+        notification_interruption_level:
+          name: 🔔 Interruption Level (iOS Only)
+          description: |
+            The intrusiveness of the notification received. This also determines whether the notification will be delivered while the device is in a focus mode. See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#interruption-level) for details.
+          default: "active"
+          selector:
+            select:
+              options:
+                - passive
+                - active
+                - time-sensitive
+                - critical
+    custom_actions:
+      name: 🟢 11. Custom Actions
+      description: Custom actions that can be executed when the device state enters or exits the issue state
+      icon: mdi:cog-outline
+      collapsed: true
+      input:
+        custom_action_issue_state:
+          name: ⚙️ Custom Action Issue State
+          description: Custom actions that are executed when the device state enters the issue state.
+          default: []
+          selector:
+            action: {}
+        custom_action_from_issue_state:
+          name: ⚙️ Custom Action From Issue State
+          description: Custom actions that are executed when the device state exits the issue state.
+          default: []
+          selector:
+            action: {}
+
+mode: restart
+max_exceeded: silent
+variables:
+  custom_friendly_name: !input friendly_name
+  trigger_entity: !input trigger_entity
+  issue_state: !input issue_state
+  duration_issue_state: !input duration_issue_state
+  condition_send_notification: !input condition_send_notification
+  delete_notification: !input delete_notification
+  duration_from_issue_state: !input duration_from_issue_state
+  notify_targets: !input notify_targets
+  notify_hass_panel: !input notify_hass_panel
+  notification_click_url: !input notification_click_url
+  notification_title: !input notification_title
+  repeat_notification: !input repeat_notification
+  time_between_repeat_notification: !input time_between_repeat_notification
+  notification_icon_warning: !input notification_icon_warning
+  notification_color: !input notification_color
+  notification_interruption_level: !input notification_interruption_level
+  custom_action_issue_state: !input custom_action_issue_state
+  custom_action_from_issue_state: !input custom_action_from_issue_state
+
+triggers:
+  - trigger: state
+    entity_id: !input trigger_entity
+    to: !input issue_state
+    for: !input duration_issue_state
+    id: send_notification
+  - trigger: state
+    entity_id: !input trigger_entity
+    from: !input issue_state
+    for: !input duration_from_issue_state
+    id: delete_notification
+conditions: []
+
+actions:
+  - variables:
+      notification_tag: "{{ ('binary-sensor-alert-' ~ trigger_entity | replace('.', '-'))[-40:] }}"
+      initially_triggered_at: "{{ now() }}"
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: send_notification
+          - condition: !input condition_send_notification
+        sequence:
+          - repeat:
+              sequence:
+                - variables:
+                    friendly_name: >
+                      {% if custom_friendly_name != '' %}
+                        {{ custom_friendly_name }}
+                      {% else %}
+                        {% set expanded_trigger_entity_list = expand(trigger_entity) | selectattr('state', 'eq', issue_state) | map(attribute='name') | join(', ') %}
+                        {{ ' & '.join(expanded_trigger_entity_list.rsplit(', ', 1)) }}
+                      {% endif %}
+                - parallel:
+                    - alias: Home Assistant Notify
+                      if:
+                        - condition: template
+                          value_template: "{{ notify_hass_panel }}"
+                      then:
+                        - action: persistent_notification.create
+                          data:
+                            notification_id: "{{ notification_tag }}"
+                            title: !input notification_title
+                            message: !input notification_message
+                    - choose: []
+                      default: !input custom_action_issue_state
+
+                    - alias: Mobile Devices Notify
+                      repeat:
+                        for_each: !input notify_mobile_devices
+                        sequence:
+                          - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                            continue_on_error: true
+                            data:
+                              message: !input notification_message
+                              title: !input notification_title
+                              data:
+                                clickAction: !input notification_click_url
+                                url: !input notification_click_url
+                                tag: "{{ notification_tag }}"
+                                color: !input notification_color
+                                notification_icon: "mdi:{{ notification_icon_warning }}"
+                                push:
+                                  interruption-level: !input notification_interruption_level
+                                persistent: !input notification_persistent
+                                sticky: !input notification_persistent
+
+                    - alias: Other Target Notify
+                      if:
+                        - condition: template
+                          value_template: "{{ notify_targets | length > 0 }}"
+                        - condition: !input notify_others_conditions
+                      then:
+                        - action: notify.send_message
+                          continue_on_error: true
+                          target: !input notify_targets
+                          data:
+                            message: !input notification_message
+                            title: !input notification_title
+
+                - if:
+                    - "{{ repeat_notification }}"
+                  then:
+                    - delay: "{{ time_between_repeat_notification }}"
+              until:
+                - "{{ not repeat_notification }}"
+      - conditions:
+          - condition: trigger
+            id: delete_notification
+          - "{{ delete_notification }}"
+        sequence:
+          - parallel:
+              - alias: Mobile app devices
+                repeat:
+                  for_each: !input notify_mobile_devices
+                  sequence:
+                    - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                      continue_on_error: true
+                      data:
+                        message: clear_notification
+                        data:
+                          tag: "{{ notification_tag }}"
+              - alias: Home Assistant panel
+                if:
+                  - condition: template
+                    value_template: "{{ notify_hass_panel }}"
+                then:
+                  - action: persistent_notification.dismiss
+                    data:
+                      notification_id: "{{ notification_tag }}"
+              - choose: []
+                default: !input custom_action_from_issue_state
