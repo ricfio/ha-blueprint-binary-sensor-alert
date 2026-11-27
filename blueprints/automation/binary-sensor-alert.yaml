@@ -22,6 +22,7 @@ blueprint:
             This must be a `binary_sensor` or `input_boolean`. (e.g., `binary_sensor.fridge`)
           selector:
             entity:
+              multiple: true
               domain:
                 - binary_sensor
                 - input_boolean
@@ -106,6 +107,7 @@ blueprint:
           default: "The {{ friendly_name }} was left open at {{ as_timestamp(initially_triggered_at) | timestamp_custom('%T', True) }}."
           selector:
             text:
+              multiline: true
         notification_click_url:
           name: 🔗 Click URL
           description: |
@@ -308,8 +310,8 @@ conditions: []
 
 actions:
   - variables:
-      notification_tag: "{{ ('binary-sensor-alert-' ~ trigger_entity | replace('.', '-'))[-40:] }}"
-      initially_triggered_at: "{{ now() }}"
+      notification_tag: "{{ ('binary-sensor-alert-' ~ (trigger_entity | join('-') | replace('.', '-')))[-40:] }}"
+      initially_triggered_at: "{{ trigger.to_state.last_changed }}"
   - choose:
       - conditions:
           - condition: trigger

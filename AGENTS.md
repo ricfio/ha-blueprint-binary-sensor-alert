@@ -63,6 +63,7 @@ This repository contains Home Assistant blueprints. It may include blueprints fo
 
 - Keep the README in English and document installation, requirements, inputs, runtime behavior, limitations, troubleshooting, version, and license.
 - Use Semantic Versioning for releases. The initial public release should use the `0.1.0` form when appropriate, with a matching Git tag such as `v0.1.0`.
+- Change the documented or blueprint version only when the user explicitly requests a version bump.
 - Ensure the README's documented behavior matches the actual blueprint before tagging a release.
 
 ## Review checklist

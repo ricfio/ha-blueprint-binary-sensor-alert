@@ -18,7 +18,8 @@ state for a configurable duration.
 
 ## Features
 
-- Delayed alert after the issue state persists for the configured duration.
+- Delayed alert after one or more selected entities persist in the issue state
+  for the configured duration.
 - Optional repeated notifications until the issue clears.
 - Home Assistant persistent notifications.
 - Mobile notifications for one or more Companion app devices.
@@ -52,7 +53,8 @@ options, and custom actions. The notification title and message can use these
 variables:
 
 - `friendly_name`: the custom name or the entity/group name.
-- `initially_triggered_at`: timestamp captured when the alert run starts.
+- `initially_triggered_at`: timestamp of the state transition that started the
+  alert timer, before the configured delay.
 
 For entity groups, the friendly name is built from entities currently in the
 issue state. The default mobile click URL is `/lovelace/ROOM`; replace it with
