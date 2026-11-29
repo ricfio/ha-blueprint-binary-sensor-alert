@@ -128,7 +128,7 @@ blueprint:
         notification_title:
           name: 📢 Notification Title
           description: The title of the notification.
-          default: "The {{ friendly_name }} was left open"
+          default: "The {{ friendly_name }} is in an issue state"
           selector:
             text:
         notification_message:
@@ -218,7 +218,7 @@ blueprint:
             boolean:
         time_between_repeat_notification:
           name: ⏳ Time Between Repeat
-          description: Time period after which the repeat notification is triggered. A zero or empty duration disables further repeats safely.
+          description: Delay between repeats. Zero or empty disables repeats.
           default:
             minutes: 10
           selector:
@@ -227,9 +227,8 @@ blueprint:
         max_episode_duration:
           name: ⌛ Maximum Alert Episode Duration
           description: |
-            Maximum time that one alert episode may keep repeating. A zero
-            duration sends the initial notification only. This also bounds
-            episodes when no recovery trigger arrives.
+            Maximum duration of one repeating alert episode. Zero sends only
+            the initial notification.
           default:
             hours: 24
           selector:
