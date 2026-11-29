@@ -90,7 +90,11 @@ replace it with a valid dashboard or deep link for your installation.
 - Check the entity state in **Developer tools → States** and confirm it matches
   the configured issue state.
 - Confirm that the selected mobile devices expose the expected Companion app
-  notify services.
+  notify services. The blueprint derives each service as
+  `notify.mobile_app_<device_name>` from the device name registered in the
+  Companion App integration. If a device was renamed, reload the device list
+  and select it again; also check **Developer tools → Actions** for the exact
+  service name.
 - If an alert is not sent, test the additional condition independently in the
   automation editor.
 

@@ -169,7 +169,10 @@ blueprint:
           name: 📲 Mobile Devices
           description: |
             Phones and tablets running the Companion app.
-            Supports full payload (tag, color, click URL) and automatic clearing.
+            The blueprint calls `notify.mobile_app_<device_name>`, where
+            `<device_name>` is the device name registered by the Companion App
+            integration. Renaming a device changes the service name. Supports
+            full payload (tag, color, click URL) and automatic clearing.
           default: []
           selector:
             device:
