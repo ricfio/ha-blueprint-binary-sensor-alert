@@ -115,7 +115,7 @@ blueprint:
         recovery_notification_message:
           name: 📬 Recovery Notification Message
           description: The message of the recovery notification.
-          default: "The {{ friendly_name }} recovered at {{ as_timestamp(trigger.to_state.last_changed) | timestamp_custom('%T', True) }}."
+          default: "The {{ friendly_name }} recovered from {{ trigger_state }} in {{ trigger_area }} at {{ as_timestamp(trigger_last_changed) | timestamp_custom('%T', True) }}."
           selector:
             text:
               multiline: true
@@ -135,7 +135,7 @@ blueprint:
           name: 📬 Notification Message
           description: |
             The message of the notification.
-          default: "The {{ friendly_name }} was left open at {{ as_timestamp(initially_triggered_at) | timestamp_custom('%T', True) }}."
+          default: "The {{ friendly_name }} was left in the {{ trigger_state }} state in {{ trigger_area }} at {{ as_timestamp(trigger_last_changed) | timestamp_custom('%T', True) }}."
           selector:
             text:
               multiline: true
@@ -328,6 +328,9 @@ variables:
   send_recovery_notification: !input send_recovery_notification
   recovery_notification_title: !input recovery_notification_title
   recovery_notification_message: !input recovery_notification_message
+  trigger_state: "{{ trigger.to_state.state if trigger.to_state is not none else 'unknown' }}"
+  trigger_area: "{{ area_name(trigger.entity_id) or 'unknown area' }}"
+  trigger_last_changed: "{{ trigger.to_state.last_changed if trigger.to_state is not none else now() }}"
   duration_from_issue_state: !input duration_from_issue_state
   notify_targets: !input notify_targets
   notify_hass_panel: !input notify_hass_panel

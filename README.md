@@ -73,6 +73,12 @@ variables:
 - `friendly_name`: the custom name or the entity/group name.
 - `initially_triggered_at`: timestamp of the state transition that started the
   alert timer, before the configured delay.
+- `trigger_state`: the state associated with the current trigger.
+- `trigger_area`: the entity area, or `unknown area` when no area is assigned.
+- `trigger_last_changed`: the last-changed timestamp of the triggering entity.
+
+The default alert and recovery messages include the triggering state, area, and
+last-changed time. Custom messages can use these variables as well.
 
 For aggregated entity groups, the friendly name is built from entities
 currently in the issue state. Separate notifications use the triggering
