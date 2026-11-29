@@ -310,7 +310,7 @@ conditions: []
 
 actions:
   - variables:
-      notification_tag: "{{ ('binary-sensor-alert-' ~ (trigger_entity | join('-') | replace('.', '-')))[-40:] }}"
+      notification_identifier: "{{ ('binary-sensor-alert-' ~ (trigger.entity_id | replace('.', '-')))[-40:] }}"
       initially_triggered_at: "{{ trigger.to_state.last_changed }}"
   - choose:
       - conditions:
@@ -336,7 +336,7 @@ actions:
                       then:
                         - action: persistent_notification.create
                           data:
-                            notification_id: "{{ notification_tag }}"
+                            notification_id: "{{ notification_identifier }}"
                             title: !input notification_title
                             message: !input notification_message
                     - choose: []
@@ -354,7 +354,7 @@ actions:
                               data:
                                 clickAction: !input notification_click_url
                                 url: !input notification_click_url
-                                tag: "{{ notification_tag }}"
+                                tag: "{{ notification_identifier }}"
                                 color: !input notification_color
                                 notification_icon: "mdi:{{ notification_icon_warning }}"
                                 push:
@@ -400,7 +400,7 @@ actions:
                       data:
                         message: clear_notification
                         data:
-                          tag: "{{ notification_tag }}"
+                          tag: "{{ notification_identifier }}"
               - alias: Home Assistant panel
                 if:
                   - condition: template
@@ -408,6 +408,6 @@ actions:
                 then:
                   - action: persistent_notification.dismiss
                     data:
-                      notification_id: "{{ notification_tag }}"
+                    notification_id: "{{ notification_identifier }}"
               - choose: []
                 default: !input custom_action_from_issue_state
