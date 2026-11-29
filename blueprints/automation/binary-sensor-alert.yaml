@@ -385,6 +385,10 @@ actions:
           - condition: trigger
             id: delete_notification
           - "{{ delete_notification }}"
+          - >-
+            {{ trigger.to_state is not none and
+               trigger.to_state.state not in ['unknown', 'unavailable'] and
+               trigger.to_state.state != issue_state }}
         sequence:
           - parallel:
               - alias: Mobile app devices

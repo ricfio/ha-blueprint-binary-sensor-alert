@@ -39,7 +39,9 @@ When the entity leaves the issue state, the configured recovery delay is
 applied. If clearing is enabled, the persistent Home Assistant notification
 and mobile notifications are then removed. Other notify targets cannot be
 cleared automatically because they do not share a common notification-tag
-interface.
+interface. Transitions to `unknown` or `unavailable` are ignored by the
+recovery cleanup, so temporary entity availability problems do not dismiss an
+active alert.
 
 The automation runs in `restart` mode. A new trigger interrupts an active
 repeat cycle, which prevents an old alert loop from continuing after a new
