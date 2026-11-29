@@ -100,6 +100,25 @@ blueprint:
           selector:
             duration:
               enable_day: true
+        send_recovery_notification:
+          name: ✅ Send Recovery Notification
+          description: Send a separate notification when the issue state clears.
+          default: false
+          selector:
+            boolean:
+        recovery_notification_title:
+          name: 📢 Recovery Notification Title
+          description: The title of the recovery notification.
+          default: "Recovered: {{ friendly_name }}"
+          selector:
+            text:
+        recovery_notification_message:
+          name: 📬 Recovery Notification Message
+          description: The message of the recovery notification.
+          default: "The {{ friendly_name }} recovered at {{ as_timestamp(trigger.to_state.last_changed) | timestamp_custom('%T', True) }}."
+          selector:
+            text:
+              multiline: true
 
     notification_content:
       name: 🟢 4. Notification Content
@@ -306,6 +325,9 @@ variables:
   duration_issue_state: !input duration_issue_state
   condition_send_notification: !input condition_send_notification
   delete_notification: !input delete_notification
+  send_recovery_notification: !input send_recovery_notification
+  recovery_notification_title: !input recovery_notification_title
+  recovery_notification_message: !input recovery_notification_message
   duration_from_issue_state: !input duration_from_issue_state
   notify_targets: !input notify_targets
   notify_hass_panel: !input notify_hass_panel
@@ -349,6 +371,7 @@ actions:
         {{ ('binary-sensor-alert-' ~
             (trigger_entity | join('-') if group_notification_mode == 'aggregated'
              else trigger.entity_id | replace('.', '-')))[-40:] }}
+      recovery_notification_trigger: "{{ (notification_trigger ~ '-recovery')[-40:] }}"
       initially_triggered_at: "{{ trigger.to_state.last_changed }}"
   - choose:
       - conditions:
@@ -446,7 +469,7 @@ actions:
       - conditions:
           - condition: trigger
             id: delete_notification
-          - "{{ delete_notification }}"
+          - "{{ delete_notification or send_recovery_notification }}"
           - >-
             {{ trigger.to_state is not none and
                trigger.to_state.state not in ['unknown', 'unavailable'] and
@@ -457,24 +480,74 @@ actions:
                 | list
                 | length == 0) }}
         sequence:
+          - variables:
+              friendly_name: >-
+                {{ custom_friendly_name or
+                   state_attr(trigger.entity_id, 'friendly_name') or
+                   trigger.entity_id }}
           - parallel:
+              - alias: Recovery notification
+                if:
+                  - condition: template
+                    value_template: "{{ send_recovery_notification }}"
+                then:
+                  - parallel:
+                      - alias: Home Assistant recovery notification
+                        if:
+                          - condition: template
+                            value_template: "{{ notify_hass_panel }}"
+                        then:
+                          - action: persistent_notification.create
+                            data:
+                              notification_id: "{{ recovery_notification_trigger }}"
+                              title: !input recovery_notification_title
+                              message: !input recovery_notification_message
+                      - alias: Mobile recovery notification
+                        repeat:
+                          for_each: !input notify_mobile_devices
+                          sequence:
+                            - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                              continue_on_error: true
+                              data:
+                                message: !input recovery_notification_message
+                                title: !input recovery_notification_title
+                                data:
+                                  tag: "{{ recovery_notification_trigger }}"
+                                  clickAction: !input notification_click_url
+                                  url: !input notification_click_url
+                      - alias: Other recovery notification
+                        if:
+                          - condition: template
+                            value_template: "{{ notify_targets | length > 0 }}"
+                          - condition: !input notify_others_conditions
+                        then:
+                          - action: notify.send_message
+                            continue_on_error: true
+                            target: !input notify_targets
+                            data:
+                              message: !input recovery_notification_message
+                              title: !input recovery_notification_title
               - alias: Mobile app devices
-                repeat:
-                  for_each: !input notify_mobile_devices
-                  sequence:
-                    - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
-                      continue_on_error: true
-                      data:
-                        message: clear_notification
+                if:
+                  - condition: template
+                    value_template: "{{ delete_notification }}"
+                then:
+                  - repeat:
+                    for_each: !input notify_mobile_devices
+                    sequence:
+                      - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                        continue_on_error: true
                         data:
-                          tag: "{{ notification_trigger }}"
+                          message: clear_notification
+                          data:
+                            tag: "{{ notification_trigger }}"
               - alias: Home Assistant panel
                 if:
                   - condition: template
-                    value_template: "{{ notify_hass_panel }}"
+                    value_template: "{{ delete_notification and notify_hass_panel }}"
                 then:
                   - action: persistent_notification.dismiss
                     data:
-                    notification_id: "{{ notification_trigger }}"
+                      notification_id: "{{ notification_trigger }}"
               - choose: []
                 default: !input custom_action_from_issue_state

@@ -29,6 +29,8 @@ state for a configurable duration.
 - Mobile notifications for one or more Companion app devices.
 - Other `notify` targets selected through the Home Assistant target selector.
 - Optional clearing of Home Assistant and mobile notifications after recovery.
+- Optional persistent recovery notifications with separate titles and messages,
+  allowing the alert and its resolution to remain traceable.
 - Additional conditions and custom actions for issue and recovery events.
 - Android notification options and iOS interruption levels.
 
@@ -51,7 +53,10 @@ and mobile notifications are then removed. Other notify targets cannot be
 cleared automatically because they do not share a common notification-tag
 interface. Transitions to `unknown` or `unavailable` are ignored by the
 recovery cleanup, so temporary entity availability problems do not dismiss an
-active alert.
+active alert. A recovery notification can be enabled independently; it uses a
+different identifier, so clearing the original alert does not remove the
+recovery record. Recovery notifications sent to the Home Assistant panel stay
+there until manually dismissed.
 
 The automation runs in `restart` mode. A new trigger interrupts an active
 repeat cycle, which prevents an old alert loop from continuing after a new
