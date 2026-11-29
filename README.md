@@ -23,6 +23,8 @@ state for a configurable duration.
 - Separate notifications per entity or one aggregated notification for the
   selected group.
 - Optional repeated notifications until the issue clears.
+- A configurable maximum duration for each alert episode, preventing endless
+  repeat cycles when recovery is not detected.
 - Home Assistant persistent notifications.
 - Mobile notifications for one or more Companion app devices.
 - Other `notify` targets selected through the Home Assistant target selector.
@@ -38,7 +40,9 @@ checked immediately before notifications are sent. Group notifications can be
 configured as separate per-entity notifications or as one aggregated group
 notification. In aggregated mode, recovery cleanup waits until all selected
 entities have left the issue state. If repetition is enabled, the complete
-notification sequence runs again after the configured interval.
+notification sequence runs again after the configured interval, but never
+beyond the configured maximum alert episode duration. A zero maximum duration
+sends the initial notification only.
 
 When the entity leaves the issue state, the configured recovery delay is
 applied. If clearing is enabled, the persistent Home Assistant notification
@@ -56,8 +60,8 @@ state transition.
 
 The blueprint supports a custom friendly name, group notification mode,
 templated title and message, click URL, notification targets, repeat timing,
-platform-specific mobile options, and custom actions. The notification title
-and message can use these
+maximum alert episode duration, platform-specific mobile options, and custom
+actions. The notification title and message can use these
 variables:
 
 - `friendly_name`: the custom name or the entity/group name.

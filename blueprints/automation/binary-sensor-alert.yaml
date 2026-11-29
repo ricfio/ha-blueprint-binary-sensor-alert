@@ -202,6 +202,17 @@ blueprint:
           selector:
             duration:
               enable_day: true
+        max_episode_duration:
+          name: ⌛ Maximum Alert Episode Duration
+          description: |
+            Maximum time that one alert episode may keep repeating. A zero
+            duration sends the initial notification only. This also bounds
+            episodes when no recovery trigger arrives.
+          default:
+            hours: 24
+          selector:
+            duration:
+              enable_day: true
 
     android_options:
       name: 🟢 9. Android Notification Options
@@ -302,6 +313,12 @@ variables:
   notification_title: !input notification_title
   repeat_notification: !input repeat_notification
   time_between_repeat_notification: !input time_between_repeat_notification
+  max_episode_duration: !input max_episode_duration
+  max_episode_duration_seconds: >-
+    {{ ((max_episode_duration.get('days', 0) | int) * 86400) +
+       ((max_episode_duration.get('hours', 0) | int) * 3600) +
+       ((max_episode_duration.get('minutes', 0) | int) * 60) +
+       (max_episode_duration.get('seconds', 0) | int) }}
   notification_icon_warning: !input notification_icon_warning
   notification_color: !input notification_color
   notification_interruption_level: !input notification_interruption_level
@@ -405,11 +422,19 @@ actions:
                             title: !input notification_title
 
                 - if:
-                    - "{{ repeat_notification }}"
+                    - >-
+                      {{ repeat_notification and
+                         max_episode_duration_seconds > 0 and
+                         (as_timestamp(now()) - as_timestamp(initially_triggered_at))
+                         < max_episode_duration_seconds }}
                   then:
                     - delay: "{{ time_between_repeat_notification }}"
               until:
                 - "{{ not repeat_notification }}"
+                - >-
+                  {{ max_episode_duration_seconds <= 0 or
+                     (as_timestamp(now()) - as_timestamp(initially_triggered_at))
+                     >= max_episode_duration_seconds }}
       - conditions:
           - condition: trigger
             id: delete_notification
