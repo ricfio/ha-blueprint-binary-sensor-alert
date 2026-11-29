@@ -20,6 +20,8 @@ state for a configurable duration.
 
 - Delayed alert after one or more selected entities persist in the issue state
   for the configured duration.
+- Separate notifications per entity or one aggregated notification for the
+  selected group.
 - Optional repeated notifications until the issue clears.
 - Home Assistant persistent notifications.
 - Mobile notifications for one or more Companion app devices.
@@ -32,8 +34,11 @@ state for a configurable duration.
 
 The automation triggers after the selected entity has continuously remained in
 the configured issue state (`on` or `off`). The additional alert condition is
-checked immediately before notifications are sent. If repetition is enabled,
-the complete notification sequence runs again after the configured interval.
+checked immediately before notifications are sent. Group notifications can be
+configured as separate per-entity notifications or as one aggregated group
+notification. In aggregated mode, recovery cleanup waits until all selected
+entities have left the issue state. If repetition is enabled, the complete
+notification sequence runs again after the configured interval.
 
 When the entity leaves the issue state, the configured recovery delay is
 applied. If clearing is enabled, the persistent Home Assistant notification
@@ -49,18 +54,20 @@ state transition.
 
 ## Inputs
 
-The blueprint supports a custom friendly name, templated title and message,
-click URL, notification targets, repeat timing, platform-specific mobile
-options, and custom actions. The notification title and message can use these
+The blueprint supports a custom friendly name, group notification mode,
+templated title and message, click URL, notification targets, repeat timing,
+platform-specific mobile options, and custom actions. The notification title
+and message can use these
 variables:
 
 - `friendly_name`: the custom name or the entity/group name.
 - `initially_triggered_at`: timestamp of the state transition that started the
   alert timer, before the configured delay.
 
-For entity groups, the friendly name is built from entities currently in the
-issue state. The default mobile click URL is `/lovelace/ROOM`; replace it with
-a valid dashboard or deep link for your installation.
+For aggregated entity groups, the friendly name is built from entities
+currently in the issue state. Separate notifications use the triggering
+entity's friendly name. The default mobile click URL is `/lovelace/ROOM`;
+replace it with a valid dashboard or deep link for your installation.
 
 ## Troubleshooting
 

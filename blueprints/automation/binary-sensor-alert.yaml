@@ -35,6 +35,18 @@ blueprint:
           default: ""
           selector:
             text:
+        group_notification_mode:
+          name: 📣 Group Notification Mode
+          description: |
+            Choose whether selected entities notify separately or use one shared group notification.
+            Separate notifications use one tag per entity;
+            Aggregated notifications use one tag for the selected group.
+          default: separate
+          selector:
+            select:
+              options:
+                - separate
+                - aggregated
         issue_state:
           name: ⚠️ Issue State
           description: |
@@ -278,6 +290,7 @@ max_exceeded: silent
 variables:
   custom_friendly_name: !input friendly_name
   trigger_entity: !input trigger_entity
+  group_notification_mode: !input group_notification_mode
   issue_state: !input issue_state
   duration_issue_state: !input duration_issue_state
   condition_send_notification: !input condition_send_notification
@@ -310,7 +323,10 @@ conditions: []
 
 actions:
   - variables:
-      notification_identifier: "{{ ('binary-sensor-alert-' ~ (trigger.entity_id | replace('.', '-')))[-40:] }}"
+      notification_identifier: >-
+        {{ ('binary-sensor-alert-' ~
+            (trigger_entity | join('-') if group_notification_mode == 'aggregated'
+             else trigger.entity_id | replace('.', '-')))[-40:] }}
       initially_triggered_at: "{{ trigger.to_state.last_changed }}"
   - choose:
       - conditions:
@@ -325,14 +341,18 @@ actions:
                       {% if custom_friendly_name != '' %}
                         {{ custom_friendly_name }}
                       {% else %}
-                        {% set issue_entity_names = expand(trigger_entity)
-                          | selectattr('state', 'eq', issue_state)
-                          | map(attribute='name')
-                          | list %}
-                        {% if issue_entity_names | length > 1 %}
-                          {{ issue_entity_names[:-1] | join(', ') ~ ' & ' ~ issue_entity_names[-1] }}
-                        {% elif issue_entity_names | length == 1 %}
-                          {{ issue_entity_names[0] }}
+                        {% if group_notification_mode == 'aggregated' %}
+                          {% set issue_entity_names = expand(trigger_entity)
+                            | selectattr('state', 'eq', issue_state)
+                            | map(attribute='name')
+                            | list %}
+                          {% if issue_entity_names | length > 1 %}
+                            {{ issue_entity_names[:-1] | join(', ') ~ ' & ' ~ issue_entity_names[-1] }}
+                          {% elif issue_entity_names | length == 1 %}
+                            {{ issue_entity_names[0] }}
+                          {% else %}
+                            {{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}
+                          {% endif %}
                         {% else %}
                           {{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}
                         {% endif %}
@@ -397,7 +417,12 @@ actions:
           - >-
             {{ trigger.to_state is not none and
                trigger.to_state.state not in ['unknown', 'unavailable'] and
-               trigger.to_state.state != issue_state }}
+               trigger.to_state.state != issue_state and
+               (group_notification_mode != 'aggregated' or
+                expand(trigger_entity)
+                | selectattr('state', 'eq', issue_state)
+                | list
+                | length == 0) }}
         sequence:
           - parallel:
               - alias: Mobile app devices
