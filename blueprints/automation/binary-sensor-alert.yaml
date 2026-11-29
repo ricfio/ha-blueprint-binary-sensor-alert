@@ -72,7 +72,7 @@ blueprint:
             condition:
         duration_issue_state:
           name: ⏰ Time before alert
-          description: The amount of time that the device can be in the issue state before an alert is triggered.
+          description: The amount of time that the device can be in the issue state before an alert is triggered. A zero duration triggers immediately.
           default:
             minutes: 10
           selector:
@@ -94,7 +94,7 @@ blueprint:
         duration_from_issue_state:
           name: ⏰ Time from issue state before alert removal
           description: |
-            The amount of time that the device has not been in the issue state before the alert gets removed.
+            The amount of time that the device has not been in the issue state before the alert gets removed. A zero duration removes it immediately.
           default:
             seconds: 5
           selector:
@@ -196,7 +196,7 @@ blueprint:
             boolean:
         time_between_repeat_notification:
           name: ⏳ Time Between Repeat
-          description: Time period after which the repeat notification is triggered.
+          description: Time period after which the repeat notification is triggered. A zero or empty duration disables further repeats safely.
           default:
             minutes: 10
           selector:
@@ -315,10 +315,15 @@ variables:
   time_between_repeat_notification: !input time_between_repeat_notification
   max_episode_duration: !input max_episode_duration
   max_episode_duration_seconds: >-
-    {{ ((max_episode_duration.get('days', 0) | int) * 86400) +
-       ((max_episode_duration.get('hours', 0) | int) * 3600) +
-       ((max_episode_duration.get('minutes', 0) | int) * 60) +
-       (max_episode_duration.get('seconds', 0) | int) }}
+    {{ (((max_episode_duration or {}).get('days', 0) | int) * 86400) +
+       (((max_episode_duration or {}).get('hours', 0) | int) * 3600) +
+       (((max_episode_duration or {}).get('minutes', 0) | int) * 60) +
+       ((max_episode_duration or {}).get('seconds', 0) | int) }}
+  repeat_delay_seconds: >-
+    {{ (((time_between_repeat_notification or {}).get('days', 0) | int) * 86400) +
+       (((time_between_repeat_notification or {}).get('hours', 0) | int) * 3600) +
+       (((time_between_repeat_notification or {}).get('minutes', 0) | int) * 60) +
+       ((time_between_repeat_notification or {}).get('seconds', 0) | int) }}
   notification_icon_warning: !input notification_icon_warning
   notification_color: !input notification_color
   notification_interruption_level: !input notification_interruption_level
@@ -424,13 +429,16 @@ actions:
                 - if:
                     - >-
                       {{ repeat_notification and
+                         repeat_delay_seconds > 0 and
                          max_episode_duration_seconds > 0 and
                          (as_timestamp(now()) - as_timestamp(initially_triggered_at))
                          < max_episode_duration_seconds }}
                   then:
-                    - delay: "{{ time_between_repeat_notification }}"
+                    - delay:
+                        seconds: "{{ repeat_delay_seconds }}"
               until:
                 - "{{ not repeat_notification }}"
+                - "{{ repeat_delay_seconds <= 0 }}"
                 - >-
                   {{ max_episode_duration_seconds <= 0 or
                      (as_timestamp(now()) - as_timestamp(initially_triggered_at))

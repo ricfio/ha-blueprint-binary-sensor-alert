@@ -42,7 +42,8 @@ notification. In aggregated mode, recovery cleanup waits until all selected
 entities have left the issue state. If repetition is enabled, the complete
 notification sequence runs again after the configured interval, but never
 beyond the configured maximum alert episode duration. A zero maximum duration
-sends the initial notification only.
+sends the initial notification only. A zero or empty repeat interval also
+sends the initial notification only, preventing a tight notification loop.
 
 When the entity leaves the issue state, the configured recovery delay is
 applied. If clearing is enabled, the persistent Home Assistant notification
