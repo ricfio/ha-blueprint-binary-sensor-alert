@@ -323,7 +323,7 @@ conditions: []
 
 actions:
   - variables:
-      notification_identifier: >-
+      notification_trigger: >-
         {{ ('binary-sensor-alert-' ~
             (trigger_entity | join('-') if group_notification_mode == 'aggregated'
              else trigger.entity_id | replace('.', '-')))[-40:] }}
@@ -365,7 +365,7 @@ actions:
                       then:
                         - action: persistent_notification.create
                           data:
-                            notification_id: "{{ notification_identifier }}"
+                            notification_id: "{{ notification_trigger }}"
                             title: !input notification_title
                             message: !input notification_message
                     - choose: []
@@ -383,7 +383,7 @@ actions:
                               data:
                                 clickAction: !input notification_click_url
                                 url: !input notification_click_url
-                                tag: "{{ notification_identifier }}"
+                                tag: "{{ notification_trigger }}"
                                 color: !input notification_color
                                 notification_icon: "mdi:{{ notification_icon_warning }}"
                                 push:
@@ -434,7 +434,7 @@ actions:
                       data:
                         message: clear_notification
                         data:
-                          tag: "{{ notification_identifier }}"
+                          tag: "{{ notification_trigger }}"
               - alias: Home Assistant panel
                 if:
                   - condition: template
@@ -442,6 +442,6 @@ actions:
                 then:
                   - action: persistent_notification.dismiss
                     data:
-                    notification_id: "{{ notification_identifier }}"
+                    notification_id: "{{ notification_trigger }}"
               - choose: []
                 default: !input custom_action_from_issue_state
