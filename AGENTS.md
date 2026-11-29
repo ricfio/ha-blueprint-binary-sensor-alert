@@ -59,9 +59,42 @@ This repository contains Home Assistant blueprints. It may include blueprints fo
 - For pre-release preparation, separate formatting, metadata, documentation, and behavior changes; do not change runtime behavior unless explicitly requested.
 - Do not add credentials, tokens, personal entity IDs, private URLs, or installation-specific configuration.
 
+## Change workflow
+
+For each requested change:
+
+1. Inspect the current implementation and documentation.
+2. Identify concrete problems and propose the smallest safe change.
+3. Present one concise plan for the complete change cycle and request confirmation before implementation.
+4. Apply only the approved changes.
+5. Verify YAML, inputs, runtime branches, documentation, and diff.
+6. Report the result and propose a Conventional Commit message.
+
+Do not ask for confirmation before every internal analysis step. Ask once before applying a complete functional change cycle. If the user changes scope or leaves an objective unresolved, stop that objective without implementing speculative alternatives.
+
+After each completed change cycle, propose a Conventional Commit message. Do not create, amend, or push a Git commit unless the user explicitly requests it.
+
+When reporting verification, distinguish static checks from runtime checks. State explicitly when a real Home Assistant instance, entities, services, Companion App devices, or restart scenario was not available.
+
+## Release readiness review
+
+Before preparing a release, perform a complete review of the current blueprint and documentation for:
+
+- unnecessary complexity, duplicated logic, or redundant configuration;
+- duplicated, stale, inconsistent, or overly verbose documentation;
+- inconsistent names, defaults, descriptions, examples, or user-facing terminology;
+- unused inputs or variables and undeclared `!input` references;
+- unsafe null, empty, unavailable, unknown, or too-short-duration cases;
+- trigger, recovery, retry, timeout, concurrency, and restart behavior;
+- consistency between blueprint metadata, README, CHANGELOG, and available tests.
+
+Conciseness is an optimization: remove redundant documentation while preserving behavior, configuration guidance, troubleshooting information, and compatibility notes.
+
+Report findings and proposed cleanup before making release-related changes. Do not change the version unless the user explicitly requests it.
+
 ## Documentation and releases
 
-- Keep the README in English and document installation, requirements, inputs, runtime behavior, limitations, troubleshooting, version, and license.
+- Keep the README in English and document installation, requirements, inputs, runtime behavior, limitations, troubleshooting, and license. Keep release versions in the blueprint metadata and `CHANGELOG.md`; avoid duplicating them in the README unless explicitly useful.
 - Use Semantic Versioning for releases. The initial public release should use the `0.1.0` form when appropriate, with a matching Git tag such as `v0.1.0`.
 - Change the documented or blueprint version only when the user explicitly requests a version bump.
 - Ensure the README's documented behavior matches the actual blueprint before tagging a release.
