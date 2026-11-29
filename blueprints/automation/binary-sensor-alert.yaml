@@ -367,6 +367,13 @@ triggers:
   - trigger: state
     entity_id: !input trigger_entity
     from: !input issue_state
+    to: "on"
+    for: !input duration_from_issue_state
+    id: delete_notification
+  - trigger: state
+    entity_id: !input trigger_entity
+    from: !input issue_state
+    to: "off"
     for: !input duration_from_issue_state
     id: delete_notification
 conditions: []
