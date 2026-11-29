@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0/spec.version.html).
 
+## [0.2.0] - 2026-11-29
+
+### Added
+
+- Separate or aggregated notifications for groups of binary sensors and input booleans.
+- Entity context in default alert and recovery notifications, including area and last-changed time.
+- Optional persistent recovery notifications with a dedicated notification identifier.
+
+### Changed
+
+- Repeating alert episodes are bounded by a configurable maximum duration.
+- Empty and short duration settings are handled safely.
+- Recovery cleanup ignores `unknown` and `unavailable` entity states.
+- Documentation and Companion App notification service guidance were clarified.
+
 ## [0.1.0] - 2026-11-27
 
 ### Added
