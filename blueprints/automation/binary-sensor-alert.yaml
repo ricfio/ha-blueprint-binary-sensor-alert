@@ -23,9 +23,9 @@ blueprint:
           selector:
             entity:
               multiple: true
-              domain:
-                - binary_sensor
-                - input_boolean
+              filter:
+                - domain: binary_sensor
+                - domain: input_boolean
         friendly_name:
           name: 🏷️ Custom Device Friendly Name
           description: |
