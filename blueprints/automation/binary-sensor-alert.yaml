@@ -545,14 +545,14 @@ actions:
                     value_template: "{{ delete_notification }}"
                 then:
                   - repeat:
-                    for_each: !input notify_mobile_devices
-                    sequence:
-                      - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
-                        continue_on_error: true
-                        data:
-                          message: clear_notification
+                      for_each: !input notify_mobile_devices
+                      sequence:
+                        - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                          continue_on_error: true
                           data:
-                            tag: "{{ notification_trigger }}"
+                            message: clear_notification
+                            data:
+                              tag: "{{ notification_trigger }}"
               - alias: Home Assistant panel
                 if:
                   - condition: template
