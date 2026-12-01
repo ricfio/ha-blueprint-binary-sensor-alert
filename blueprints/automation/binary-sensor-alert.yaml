@@ -4,7 +4,7 @@ blueprint:
     Notifies one or more targets when a binary sensor or input boolean remains
     in an issue state for a configurable amount of time.
 
-    **Version:** `0.2.6`
+    **Version:** `0.2.7`
   domain: automation
   author: ricfio
   homeassistant:

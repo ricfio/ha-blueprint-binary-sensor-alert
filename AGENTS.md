@@ -117,6 +117,10 @@ Before considering a change complete, verify:
 - Keep commits focused and use clear imperative messages.
 - After every completed change cycle, always suggest one appropriate Conventional
   Commit message in the final response, even when the user did not ask for it.
+- When preparing a release, inspect the Git commits after the previous release
+  tag and use those changes as the source for the new `CHANGELOG.md` entry.
+- Do not describe changes that are not present in that post-release history;
+  separate user-facing blueprint changes from repository-only maintenance.
 - Use the Conventional Commits format `<type>(<scope>): <imperative description>`
   when a scope improves clarity; omit the scope when it does not add useful
   information.
