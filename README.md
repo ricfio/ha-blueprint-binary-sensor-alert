@@ -50,8 +50,11 @@ Default messages include the triggering state, area, and the relevant issue or
 recovery transition time.
 
 Aggregated names list entities currently in the issue state; separate alerts
-use the triggering entity's name. Replace the default `/lovelace/ROOM` click
-URL with a valid dashboard or deep link for your installation.
+use the triggering entity's name. In aggregated mode, `issue_started_at`,
+`recovery_started_at`, and `trigger_last_changed` refer to the entity that
+caused the trigger, not to every entity in the group. Replace the default
+`/lovelace/ROOM` click URL with a valid dashboard or deep link for your
+installation.
 
 ## Validation
 
