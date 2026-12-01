@@ -115,5 +115,10 @@ Before considering a change complete, verify:
 ## Git conventions
 
 - Keep commits focused and use clear imperative messages.
+- After every completed change cycle, always suggest one appropriate Conventional
+  Commit message in the final response, even when the user did not ask for it.
+- Use the Conventional Commits format `<type>(<scope>): <imperative description>`
+  when a scope improves clarity; omit the scope when it does not add useful
+  information.
 - Do not commit generated files, local secrets, editor settings, or machine-specific state.
 - Commit this `AGENTS.md`: it is shared repository guidance, not local user state.
