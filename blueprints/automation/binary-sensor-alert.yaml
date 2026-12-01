@@ -127,7 +127,7 @@ blueprint:
             `friendly_name`, `issue_state`, `trigger_area`, and
             `recovery_started_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name | default('device', true) }} recovered from {{ issue_state | default('the issue', true) }} in {{ trigger_area | default('unknown area', true) }} at {{ as_timestamp(recovery_started_at, now()) | timestamp_custom('%H:%M', True) }}."
+          default: "The {{ friendly_name | default('device', true) }} recovered from {{ issue_state | default('the issue', true) }} in {{ trigger_area | default('unknown area', true) }} at {{ as_timestamp(recovery_started_at | default(0, true), 0) | timestamp_custom('%H:%M', True) }}."
           selector:
             text:
               multiline: true
@@ -154,7 +154,7 @@ blueprint:
             `friendly_name`, `trigger_state`, `trigger_area`,
             `issue_started_at`, and `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name | default('device', true) }} entered the {{ trigger_state | default('unknown', true) }} state in {{ trigger_area | default('unknown area', true) }} at {{ as_timestamp(issue_started_at, now()) | timestamp_custom('%H:%M', True) }}."
+          default: "The {{ friendly_name | default('device', true) }} entered the {{ trigger_state | default('unknown', true) }} state in {{ trigger_area | default('unknown area', true) }} at {{ as_timestamp(issue_started_at | default(0, true), 0) | timestamp_custom('%H:%M', True) }}."
           selector:
             text:
               multiline: true
