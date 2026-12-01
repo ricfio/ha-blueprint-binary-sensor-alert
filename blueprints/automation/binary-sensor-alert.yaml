@@ -117,7 +117,7 @@ blueprint:
         recovery_notification_message:
           name: 📬 Recovery Notification Message
           description: The message of the recovery notification.
-          default: "The {{ friendly_name }} recovered from {{ trigger_state }} in {{ trigger_area }} at {{ as_timestamp(recovery_started_at) | timestamp_custom('%H:%M', True) }}."
+          default: "The {{ friendly_name }} recovered from {{ issue_state }} in {{ trigger_area }} at {{ as_timestamp(recovery_started_at) | timestamp_custom('%H:%M', True) }}."
           selector:
             text:
               multiline: true
