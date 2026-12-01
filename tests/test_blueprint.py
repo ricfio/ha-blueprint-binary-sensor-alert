@@ -1,0 +1,39 @@
+import re
+import unittest
+from pathlib import Path
+
+import yaml
+
+
+BLUEPRINT = Path(__file__).parents[1] / "blueprints/automation/binary-sensor-alert.yaml"
+
+
+class BlueprintTest(unittest.TestCase):
+    def test_blueprint_structure_and_inputs(self):
+        class Loader(yaml.SafeLoader):
+            pass
+
+        Loader.add_constructor("!input", lambda loader, node: loader.construct_scalar(node))
+
+        source = BLUEPRINT.read_text(encoding="utf-8")
+        document = yaml.load(source, Loader=Loader)
+        blueprint = document["blueprint"]
+
+        self.assertEqual(blueprint["domain"], "automation")
+        self.assertIn("input", blueprint)
+        self.assertIn("triggers", document)
+        self.assertIn("actions", document)
+
+        declared_inputs = set()
+        for section in blueprint["input"].values():
+            declared_inputs.update(section.get("input", {}))
+        referenced_inputs = set(re.findall(r"!input\s+([A-Za-z0-9_]+)", source))
+        self.assertTrue(
+            referenced_inputs <= declared_inputs,
+            referenced_inputs - declared_inputs,
+        )
+        self.assertNotIn("initially_triggered_at", source)
+
+
+if __name__ == "__main__":
+    unittest.main()

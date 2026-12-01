@@ -53,6 +53,15 @@ Aggregated names list entities currently in the issue state; separate alerts
 use the triggering entity's name. Replace the default `/lovelace/ROOM` click
 URL with a valid dashboard or deep link for your installation.
 
+## Validation
+
+Install the test dependency and run the blueprint checks with:
+
+```bash
+python3 -m pip install -r requirements-test.txt
+python3 -m unittest discover -s tests -v
+```
+
 ## Troubleshooting
 
 - Check the entity state in **Developer tools → States** and confirm it matches
