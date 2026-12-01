@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0/spec.version.html).
 
+## [0.2.4] - 2026-12-01
+
+### Added
+
+- Separate `issue_started_at` and `recovery_started_at` timestamps for alert
+  and recovery notification templates.
+- Automated YAML and blueprint input validation tests.
+
+### Changed
+
+- Default notification times now use the concise `HH:MM` format.
+- Recovery messages identify the configured issue state instead of the final
+  recovered state.
+- Expanded project documentation and Python-focused `.gitignore` rules.
+
 ## [0.2.3] - 2026-11-30
 
 ### Fixed
