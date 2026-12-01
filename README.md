@@ -37,13 +37,16 @@ targets, repeat timing, maximum episode duration, platform options, and custom
 actions. Alert and recovery templates can use:
 
 - `friendly_name`: the custom name or the entity/group name.
-- `initially_triggered_at`: timestamp of the state transition that started the
-  alert timer, before the configured delay.
+- `issue_started_at`: timestamp of the transition into the issue state, before
+  the configured alert delay.
+- `recovery_started_at`: timestamp of the transition out of the issue state,
+  before the configured recovery delay.
 - `trigger_state`: the state associated with the current trigger.
 - `trigger_area`: the entity area, or `unknown area` when no area is assigned.
 - `trigger_last_changed`: the last-changed timestamp of the triggering entity.
 
-Default messages include the triggering state, area, and last-changed time.
+Default messages include the triggering state, area, and the relevant issue or
+recovery transition time.
 
 Aggregated names list entities currently in the issue state; separate alerts
 use the triggering entity's name. Replace the default `/lovelace/ROOM` click
