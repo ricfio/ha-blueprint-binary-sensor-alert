@@ -116,7 +116,11 @@ blueprint:
             boolean:
         recovery_notification_title:
           name: 📢 Recovery Notification Title
-          description: The title of the recovery notification.
+          description: |
+            The title of the recovery notification. Available variables:
+            `friendly_name`, `issue_state`, `trigger_area`, and `recovery_time`.
+            See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            for details.
           default: "Recovered: {{ friendly_name | default('device', true) }}"
           selector:
             text:
@@ -141,7 +145,7 @@ blueprint:
           name: 📢 Notification Title
           description: |
             The title of the notification. Available variables: `friendly_name`,
-            `trigger_state`, `trigger_area`, `issue_started_at`, and
+            `trigger_state`, `trigger_area`, `issue_time`, `issue_started_at`, and
             `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
           default: "The {{ friendly_name | default('device', true) }} is in an issue state"
