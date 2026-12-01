@@ -38,9 +38,10 @@ actions. Alert and recovery templates can use:
 
 - `friendly_name`: the custom name or the entity/group name.
 - `issue_started_at`: timestamp of the transition into the issue state, before
-  the configured alert delay.
+  the configured alert delay. Available in alert notification messages.
 - `recovery_started_at`: timestamp of the transition out of the issue state,
-  before the configured recovery delay.
+  before the configured recovery delay. Available in recovery notification
+  messages.
 - `trigger_state`: the state associated with the current trigger.
 - `trigger_area`: the entity area, or `unknown area` when no area is assigned.
 - `trigger_last_changed`: the last-changed timestamp of the triggering entity.
