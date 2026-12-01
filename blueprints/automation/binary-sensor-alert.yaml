@@ -27,7 +27,7 @@ blueprint:
                 - domain:
                     - binary_sensor
                     - input_boolean
-              reoder: true
+              reorder: true
         friendly_name:
           name: 🏷️ Custom Device Friendly Name
           description: |
@@ -181,7 +181,7 @@ blueprint:
               multiple: true
               filter:
                 - integration: mobile_app
-              reoder: true
+              reorder: true
 
     notify_others:
       name: 🟢 7. Other Notify
