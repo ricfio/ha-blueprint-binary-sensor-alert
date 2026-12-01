@@ -181,7 +181,6 @@ blueprint:
               multiple: true
               filter:
                 - integration: mobile_app
-              reorder: true
 
     notify_others:
       name: 🟢 7. Other Notify
