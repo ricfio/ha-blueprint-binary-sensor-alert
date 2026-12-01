@@ -121,7 +121,7 @@ blueprint:
             `friendly_name`, `issue_state`, `trigger_area`, and `recovery_time`.
             See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "Recovered: {{ friendly_name | default('device', true) }}"
+          default: "{{ friendly_name }}"
           selector:
             text:
         recovery_notification_message:
@@ -131,7 +131,7 @@ blueprint:
             `friendly_name`, `issue_state`, `trigger_area`, and
             `recovery_time` (`HH:MM`). See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name | default('device', true) }} recovered from {{ issue_state | default('the issue', true) }} in {{ trigger_area | default('unknown area', true) }} at {{ recovery_time | default('unknown time', true) }}."
+          default: "The {{ friendly_name }} recovered from {{ issue_state }} in {{ trigger_area }} at {{ recovery_time }}."
           selector:
             text:
               multiline: true
@@ -148,7 +148,7 @@ blueprint:
             `trigger_state`, `trigger_area`, `issue_time`, `issue_started_at`, and
             `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name | default('device', true) }} is in an issue state"
+          default: "{{ friendly_name }}"
           selector:
             text:
         notification_message:
@@ -158,7 +158,7 @@ blueprint:
             `friendly_name`, `trigger_state`, `trigger_area`,
             `issue_time`, `issue_started_at`, and `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name | default('device', true) }} entered the {{ trigger_state | default('unknown', true) }} state in {{ trigger_area | default('unknown area', true) }} at {{ issue_time | default('unknown time', true) }}."
+          default: "The {{ friendly_name }} entered the {{ trigger_state }} state in {{ trigger_area }} at {{ issue_time }}."
           selector:
             text:
               multiline: true
