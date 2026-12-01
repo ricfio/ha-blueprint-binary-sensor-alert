@@ -4,6 +4,12 @@ blueprint:
     Notifies one or more targets when a binary sensor or input boolean remains
     in an issue state for a configurable amount of time.
 
+    Configure delayed, repeating, grouped, recovery, Home Assistant, mobile,
+    and custom notifications from the automation editor. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#readme)
+    for installation, available template variables, troubleshooting, and
+    notification details. See the [Companion App notification docs](https://companion.home-assistant.io/docs/notifications/notifications-basic/)
+    for mobile notification options.
+
     **Version:** `0.2.7`
   domain: automation
   author: ricfio
@@ -111,13 +117,17 @@ blueprint:
         recovery_notification_title:
           name: 📢 Recovery Notification Title
           description: The title of the recovery notification.
-          default: "Recovered: {{ friendly_name }}"
+          default: "Recovered: {{ friendly_name | default('device', true) }}"
           selector:
             text:
         recovery_notification_message:
           name: 📬 Recovery Notification Message
-          description: The message of the recovery notification.
-          default: "The {{ friendly_name }} recovered from {{ issue_state }} in {{ trigger_area }} at {{ as_timestamp(recovery_started_at) | timestamp_custom('%H:%M', True) }}."
+          description: |
+            The message of the recovery notification. Available variables:
+            `friendly_name`, `issue_state`, `trigger_area`, and
+            `recovery_started_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            for details.
+          default: "The {{ friendly_name | default('device', true) }} recovered from {{ issue_state | default('the issue', true) }} in {{ trigger_area | default('unknown area', true) }} at {{ as_timestamp(recovery_started_at, now()) | timestamp_custom('%H:%M', True) }}."
           selector:
             text:
               multiline: true
@@ -129,15 +139,22 @@ blueprint:
       input:
         notification_title:
           name: 📢 Notification Title
-          description: The title of the notification.
-          default: "The {{ friendly_name }} is in an issue state"
+          description: |
+            The title of the notification. Available variables: `friendly_name`,
+            `trigger_state`, `trigger_area`, `issue_started_at`, and
+            `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            for details.
+          default: "The {{ friendly_name | default('device', true) }} is in an issue state"
           selector:
             text:
         notification_message:
           name: 📬 Notification Message
           description: |
-            The message of the notification.
-          default: "The {{ friendly_name }} entered the {{ trigger_state }} state in {{ trigger_area }} at {{ as_timestamp(issue_started_at) | timestamp_custom('%H:%M', True) }}."
+            The message of the notification. Available variables:
+            `friendly_name`, `trigger_state`, `trigger_area`,
+            `issue_started_at`, and `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            for details.
+          default: "The {{ friendly_name | default('device', true) }} entered the {{ trigger_state | default('unknown', true) }} state in {{ trigger_area | default('unknown area', true) }} at {{ as_timestamp(issue_started_at, now()) | timestamp_custom('%H:%M', True) }}."
           selector:
             text:
               multiline: true
@@ -492,6 +509,13 @@ actions:
                 | list
                 | length == 0) }}
         sequence:
+          - variables:
+              friendly_name: >-
+                {{ friendly_name | default(
+                  state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id,
+                  true) }}
+              trigger_area: "{{ trigger_area | default('unknown area', true) }}"
+              recovery_started_at: "{{ recovery_started_at | default(now(), true) }}"
           - parallel:
               - alias: Recovery notification
                 if:

@@ -34,7 +34,11 @@ repeat cycle.
 
 Key options include group mode, alert and recovery messages, notification
 targets, repeat timing, maximum episode duration, platform options, and custom
-actions. Alert and recovery templates can use:
+actions.
+
+### Template variables
+
+Alert and recovery title/message templates can use:
 
 - `friendly_name`: the custom name or the entity/group name.
 - `issue_started_at`: timestamp of the transition into the issue state, before
@@ -47,6 +51,11 @@ actions. Alert and recovery templates can use:
 - `trigger_last_changed`: the last-changed timestamp of the triggering entity.
   It is retained for custom-template compatibility; use `issue_started_at` or
   `recovery_started_at` when the notification type matters.
+
+The blueprint supplies safe fallbacks for missing names, areas, and timestamps,
+so the default templates do not produce template warnings during recovery.
+For notification syntax and mobile-specific options, see the [Home Assistant
+Companion App notification documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/).
 
 Default messages include the triggering state, area, and the relevant issue or
 recovery transition time.
