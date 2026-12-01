@@ -46,6 +46,8 @@ Alert and recovery title/message templates can use:
 - `recovery_started_at`: timestamp of the transition out of the issue state,
   before the configured recovery delay. Available in recovery notification
   messages.
+- `issue_time`: issue transition time formatted as `HH:MM`.
+- `recovery_time`: recovery transition time formatted as `HH:MM`.
 - `trigger_state`: the state associated with the current trigger.
 - `trigger_area`: the entity area, or `unknown area` when no area is assigned.
 - `trigger_last_changed`: the last-changed timestamp of the triggering entity.

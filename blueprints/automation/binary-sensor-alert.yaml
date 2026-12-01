@@ -125,9 +125,9 @@ blueprint:
           description: |
             The message of the recovery notification. Available variables:
             `friendly_name`, `issue_state`, `trigger_area`, and
-            `recovery_started_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            `recovery_time` (`HH:MM`). See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name | default('device', true) }} recovered from {{ issue_state | default('the issue', true) }} in {{ trigger_area | default('unknown area', true) }} at {{ as_timestamp(recovery_started_at | default(0, true), 0) | timestamp_custom('%H:%M', True) }}."
+          default: "The {{ friendly_name | default('device', true) }} recovered from {{ issue_state | default('the issue', true) }} in {{ trigger_area | default('unknown area', true) }} at {{ recovery_time | default('unknown time', true) }}."
           selector:
             text:
               multiline: true
@@ -152,9 +152,9 @@ blueprint:
           description: |
             The message of the notification. Available variables:
             `friendly_name`, `trigger_state`, `trigger_area`,
-            `issue_started_at`, and `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            `issue_time`, `issue_started_at`, and `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name | default('device', true) }} entered the {{ trigger_state | default('unknown', true) }} state in {{ trigger_area | default('unknown area', true) }} at {{ as_timestamp(issue_started_at | default(0, true), 0) | timestamp_custom('%H:%M', True) }}."
+          default: "The {{ friendly_name | default('device', true) }} entered the {{ trigger_state | default('unknown', true) }} state in {{ trigger_area | default('unknown area', true) }} at {{ issue_time | default('unknown time', true) }}."
           selector:
             text:
               multiline: true
@@ -354,6 +354,8 @@ variables:
   trigger_last_changed: "{{ trigger.to_state.last_changed if trigger.to_state is not none and trigger.to_state.last_changed is not none else now() }}"
   issue_started_at: "{{ trigger_last_changed }}"
   recovery_started_at: "{{ trigger_last_changed }}"
+  issue_time: "{{ as_timestamp(issue_started_at, 0) | timestamp_custom('%H:%M', true) }}"
+  recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
   friendly_name: >-
     {% if custom_friendly_name != '' %}
       {{ custom_friendly_name }}
@@ -516,6 +518,7 @@ actions:
                   true) }}
               trigger_area: "{{ trigger_area | default('unknown area', true) }}"
               recovery_started_at: "{{ recovery_started_at | default(now(), true) }}"
+              recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
           - parallel:
               - alias: Recovery notification
                 if:
