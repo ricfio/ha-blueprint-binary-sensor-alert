@@ -335,6 +335,26 @@ variables:
   trigger_state: "{{ trigger.to_state.state if trigger.to_state is not none else 'unknown' }}"
   trigger_area: "{{ area_name(trigger.entity_id) or 'unknown area' }}"
   trigger_last_changed: "{{ trigger.to_state.last_changed if trigger.to_state is not none and trigger.to_state.last_changed is not none else now() }}"
+  issue_started_at: "{{ trigger_last_changed }}"
+  recovery_started_at: "{{ trigger_last_changed }}"
+  friendly_name: >-
+    {% if custom_friendly_name != '' %}
+      {{ custom_friendly_name }}
+    {% elif trigger.id == 'send_notification' and group_notification_mode == 'aggregated' %}
+      {% set issue_entity_names = expand(trigger_entity)
+        | selectattr('state', 'eq', issue_state)
+        | map(attribute='name')
+        | list %}
+      {% if issue_entity_names | length > 1 %}
+        {{ issue_entity_names[:-1] | join(', ') ~ ' & ' ~ issue_entity_names[-1] }}
+      {% elif issue_entity_names | length == 1 %}
+        {{ issue_entity_names[0] }}
+      {% else %}
+        {{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}
+      {% endif %}
+    {% else %}
+      {{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}
+    {% endif %}
   duration_from_issue_state: !input duration_from_issue_state
   notify_targets: !input notify_targets
   notify_hass_panel: !input notify_hass_panel
@@ -392,34 +412,8 @@ actions:
             id: send_notification
           - condition: !input condition_send_notification
         sequence:
-          - variables:
-              issue_started_at: >-
-                {{ trigger.to_state.last_changed
-                   if trigger.to_state is not none and trigger.to_state.last_changed is not none
-                   else now() }}
           - repeat:
               sequence:
-                - variables:
-                    friendly_name: >
-                      {% if custom_friendly_name != '' %}
-                        {{ custom_friendly_name }}
-                      {% else %}
-                        {% if group_notification_mode == 'aggregated' %}
-                          {% set issue_entity_names = expand(trigger_entity)
-                            | selectattr('state', 'eq', issue_state)
-                            | map(attribute='name')
-                            | list %}
-                          {% if issue_entity_names | length > 1 %}
-                            {{ issue_entity_names[:-1] | join(', ') ~ ' & ' ~ issue_entity_names[-1] }}
-                          {% elif issue_entity_names | length == 1 %}
-                            {{ issue_entity_names[0] }}
-                          {% else %}
-                            {{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}
-                          {% endif %}
-                        {% else %}
-                          {{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}
-                        {% endif %}
-                      {% endif %}
                 - parallel:
                     - alias: Home Assistant Notify
                       if:
@@ -498,15 +492,6 @@ actions:
                 | list
                 | length == 0) }}
         sequence:
-          - variables:
-              recovery_started_at: >-
-                {{ trigger.to_state.last_changed
-                   if trigger.to_state is not none and trigger.to_state.last_changed is not none
-                   else now() }}
-              friendly_name: >-
-                {{ custom_friendly_name or
-                   state_attr(trigger.entity_id, 'friendly_name') or
-                   trigger.entity_id }}
           - parallel:
               - alias: Recovery notification
                 if:
