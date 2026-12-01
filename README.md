@@ -45,6 +45,8 @@ actions. Alert and recovery templates can use:
 - `trigger_state`: the state associated with the current trigger.
 - `trigger_area`: the entity area, or `unknown area` when no area is assigned.
 - `trigger_last_changed`: the last-changed timestamp of the triggering entity.
+  It is retained for custom-template compatibility; use `issue_started_at` or
+  `recovery_started_at` when the notification type matters.
 
 Default messages include the triggering state, area, and the relevant issue or
 recovery transition time.
