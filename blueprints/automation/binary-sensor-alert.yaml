@@ -10,7 +10,7 @@ blueprint:
     notification details. See the [Companion App notification docs](https://companion.home-assistant.io/docs/notifications/notifications-basic/)
     for mobile notification options.
 
-    **Version:** `0.2.9`
+    **Version:** `0.2.10`
   domain: automation
   author: ricfio
   homeassistant:
