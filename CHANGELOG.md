@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0/spec.version.html).
 
+## [0.2.9] - 2026-12-01
+
+### Fixed
+
+- Use numeric fallback timestamps in default notification templates to prevent
+  `timestamp_custom` errors when recovery context is unavailable.
+
 ## [0.2.8] - 2026-12-01
 
 ### Fixed
