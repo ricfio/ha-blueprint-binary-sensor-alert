@@ -34,6 +34,14 @@ class BlueprintTest(unittest.TestCase):
         )
         self.assertNotIn("initially_triggered_at", source)
 
+    def test_recovery_keeps_issue_and_recovery_timestamps_distinct(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("trigger.from_state.last_changed", source)
+        self.assertIn("trigger.to_state.last_changed", source)
+        self.assertIn("issue_time", source)
+        self.assertIn("recovery_time", source)
+
 
 if __name__ == "__main__":
     unittest.main()

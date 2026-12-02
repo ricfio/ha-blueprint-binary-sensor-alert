@@ -66,6 +66,10 @@ Companion App notification documentation](https://companion.home-assistant.io/do
 Default messages include the triggering state, area, and the relevant issue or
 recovery transition time.
 
+In recovery notifications, `issue_time` and `issue_started_at` refer to when the
+entity entered the issue state, while `recovery_time` and `recovery_started_at`
+refer to when it left that state.
+
 Aggregated names list entities currently in the issue state; separate alerts
 use the triggering entity's name. In aggregated mode, `issue_started_at`,
 `recovery_started_at`, and `trigger_last_changed` refer to the entity that

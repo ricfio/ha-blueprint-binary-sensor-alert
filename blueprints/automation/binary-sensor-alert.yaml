@@ -182,7 +182,8 @@ blueprint:
           description: |
             The title of the recovery notification. Leave empty to use
             `{{ friendly_name }}`. Available variables:
-            `friendly_name`, `issue_state`, `trigger_area`, and `recovery_time`.
+            `friendly_name`, `issue_state`, `trigger_area`, `issue_time`,
+            `issue_started_at`, `recovery_time`, and `recovery_started_at`.
             See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
           default: ""
@@ -192,8 +193,9 @@ blueprint:
           name: 📬 Recovery Notification Message
           description: |
             The message of the recovery notification. Available variables:
-            `friendly_name`, `issue_state`, `trigger_area`, and
-            `recovery_time` (`HH:MM`). See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            `friendly_name`, `issue_state`, `trigger_area`, `issue_time`,
+            `issue_started_at`, `recovery_time` (`HH:MM`), and
+            `recovery_started_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
           default: "The {{ friendly_name }} recovered from {{ issue_state }} in {{ trigger_area }} at {{ recovery_time }}."
           selector:
@@ -362,8 +364,18 @@ variables:
   trigger_state: "{{ trigger.to_state.state if trigger.to_state is not none else 'unknown' }}"
   trigger_area: "{{ area_name(trigger.entity_id) or 'unknown area' }}"
   trigger_last_changed: "{{ trigger.to_state.last_changed if trigger.to_state is not none and trigger.to_state.last_changed is not none else now() }}"
-  issue_started_at: "{{ trigger_last_changed }}"
-  recovery_started_at: "{{ trigger_last_changed }}"
+  issue_started_at: >-
+    {{ trigger.from_state.last_changed
+       if trigger.id == 'delete_notification'
+       and trigger.from_state is not none
+       and trigger.from_state.last_changed is not none
+       else trigger_last_changed }}
+  recovery_started_at: >-
+    {{ trigger.to_state.last_changed
+       if trigger.id == 'delete_notification'
+       and trigger.to_state is not none
+       and trigger.to_state.last_changed is not none
+       else trigger_last_changed }}
   issue_time: "{{ as_timestamp(issue_started_at, 0) | timestamp_custom('%H:%M', true) }}"
   recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
   friendly_name: >-
