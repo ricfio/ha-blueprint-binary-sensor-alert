@@ -85,9 +85,9 @@ blueprint:
             duration:
               enable_day: true
 
-        time_between_repeat_notification:
-          name: ⏳ Repeat Time Interval
-          description: Delay between repeats. Zero or empty disables repeats.
+        alert_repeat_interval:
+          name: ⏳ Alert Repeat Interval
+          description: Delay between repeated alert notifications. Zero or empty disables repeats.
           default:
             minutes: 10
           selector:
@@ -105,9 +105,9 @@ blueprint:
             duration:
               enable_day: true
 
-        delete_notification:
-          name: 🗑️ Remove Alert Notification on Recovery
-          description: Remove the alert notification automatically when the entity recovers.
+        clear_alert_on_recovery:
+          name: 🗑️ Clear Alert on Recovery
+          description: Automatically clear the alert when the entity recovers.
           default: true
           selector:
             boolean:
@@ -382,7 +382,7 @@ variables:
   send_alert_notification_other: !input send_alert_notification_other
   duration_issue_state: !input duration_issue_state
   trigger_conditions: !input trigger_conditions
-  delete_notification: !input delete_notification
+  clear_alert_on_recovery: !input clear_alert_on_recovery
   send_recovery_notification_hass: !input send_recovery_notification_hass
   send_recovery_notification_mobile: !input send_recovery_notification_mobile
   send_recovery_notification_other: !input send_recovery_notification_other
@@ -430,7 +430,7 @@ variables:
   notification_title: !input notification_title
   alert_notification_title: !input notification_title
   recovery_notification_title_value: !input recovery_notification_title
-  time_between_repeat_notification: !input time_between_repeat_notification
+  alert_repeat_interval: !input alert_repeat_interval
   max_episode_duration: !input max_episode_duration
   max_episode_duration_seconds: >-
     {{ (((max_episode_duration or {}).get('days', 0) | int) * 86400) +
@@ -438,10 +438,10 @@ variables:
        (((max_episode_duration or {}).get('minutes', 0) | int) * 60) +
        ((max_episode_duration or {}).get('seconds', 0) | int) }}
   repeat_delay_seconds: >-
-    {{ (((time_between_repeat_notification or {}).get('days', 0) | int) * 86400) +
-       (((time_between_repeat_notification or {}).get('hours', 0) | int) * 3600) +
-       (((time_between_repeat_notification or {}).get('minutes', 0) | int) * 60) +
-       ((time_between_repeat_notification or {}).get('seconds', 0) | int) }}
+    {{ (((alert_repeat_interval or {}).get('days', 0) | int) * 86400) +
+       (((alert_repeat_interval or {}).get('hours', 0) | int) * 3600) +
+       (((alert_repeat_interval or {}).get('minutes', 0) | int) * 60) +
+       ((alert_repeat_interval or {}).get('seconds', 0) | int) }}
   notification_icon_warning: !input notification_icon_warning
   notification_color: !input notification_color
   notification_interruption_level: !input notification_interruption_level
@@ -555,7 +555,7 @@ actions:
           - condition: trigger
             id: delete_notification
           - >-
-            {{ delete_notification or send_recovery_notification_hass or
+            {{ clear_alert_on_recovery or send_recovery_notification_hass or
                send_recovery_notification_mobile or
                send_recovery_notification_other }}
           - >-
@@ -623,7 +623,7 @@ actions:
               - alias: Mobile app devices
                 if:
                   - condition: template
-                    value_template: "{{ delete_notification and send_alert_notification_mobile }}"
+                    value_template: "{{ clear_alert_on_recovery and send_alert_notification_mobile }}"
                 then:
                   - repeat:
                       for_each: !input notify_mobile_devices
@@ -637,7 +637,7 @@ actions:
               - alias: Home Assistant panel
                 if:
                   - condition: template
-                    value_template: "{{ delete_notification and send_alert_notification_hass }}"
+                    value_template: "{{ clear_alert_on_recovery and send_alert_notification_hass }}"
                 then:
                   - action: persistent_notification.dismiss
                     data:

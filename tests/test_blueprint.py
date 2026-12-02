@@ -82,6 +82,8 @@ class BlueprintTest(unittest.TestCase):
 
         self.assertNotIn("        repeat_notification:", source)
         self.assertNotIn("  repeat_notification: !input", source)
+        self.assertIn("alert_repeat_interval:", source)
+        self.assertNotIn("time_between_repeat_notification", source)
         self.assertIn("repeat_delay_seconds > 0", source)
 
     def test_trigger_conditions_gate_the_whole_automation(self):
@@ -90,6 +92,13 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("trigger_conditions: !input trigger_conditions", source)
         self.assertIn("conditions:\n  - condition: !input trigger_conditions", source)
         self.assertNotIn("condition_send_notification", source)
+
+    def test_alert_clear_input_uses_recovery_terminology(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("clear_alert_on_recovery:", source)
+        self.assertIn("name: 🗑️ Clear Alert on Recovery", source)
+        self.assertNotIn("delete_notification: !input", source)
 
 
 if __name__ == "__main__":
