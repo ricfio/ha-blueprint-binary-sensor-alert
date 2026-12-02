@@ -42,6 +42,15 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("issue_time", source)
         self.assertIn("recovery_time", source)
 
+    def test_recovery_uses_one_trigger_outside_issue_state(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("not_to: !input issue_state", source)
+        self.assertEqual(
+            len(re.findall(r"^    id: delete_notification$", source, re.MULTILINE)),
+            1,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
