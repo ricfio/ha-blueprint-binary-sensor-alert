@@ -30,6 +30,8 @@ pip-wheel-metadata/
 .env
 .env.*
 !.env.example
+scripts/*.env
+!scripts/*.env.example
 
 # Editor and IDE metadata
 .idea/
