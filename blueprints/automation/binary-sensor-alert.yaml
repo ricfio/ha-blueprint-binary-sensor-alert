@@ -119,12 +119,6 @@ blueprint:
           selector:
             boolean:
 
-        send_alert_notification:
-          name: ✅ Send Alert Notification
-          description: Send the alert notification when the alert conditions are met.
-          default: true
-          selector:
-            boolean:
         notification_title:
           name: 📢 Alert Notification Title
           description: |
@@ -171,12 +165,6 @@ blueprint:
             duration:
               enable_day: true
 
-        send_recovery_notification:
-          name: ✅ Send Recovery Notification
-          description: Send a separate notification when the alert state clears.
-          default: false
-          selector:
-            boolean:
         recovery_notification_title:
           name: 📢 Recovery Notification Title
           description: |
@@ -213,10 +201,16 @@ blueprint:
       icon: mdi:home-assistant
       collapsed: false
       input:
-        notify_hass_panel:
-          name: 🧾 Home Assistant (notification panel)
-          description: Also create a notification in the Home Assistant panel, dismissed when the issue clears.
+        send_alert_notification_hass:
+          name: ✅ Send Alert Notification
+          description: Send the alert notification to the Home Assistant notification panel.
           default: true
+          selector:
+            boolean:
+        send_recovery_notification_hass:
+          name: ✅ Send Recovery Notification
+          description: Send the recovery notification to the Home Assistant notification panel.
+          default: false
           selector:
             boolean:
 
@@ -225,6 +219,18 @@ blueprint:
       icon: mdi:cellphone-message
       collapsed: false
       input:
+        send_alert_notification_mobile:
+          name: ✅ Send Alert Notification
+          description: Send the alert notification to the selected mobile devices.
+          default: true
+          selector:
+            boolean:
+        send_recovery_notification_mobile:
+          name: ✅ Send Recovery Notification
+          description: Send the recovery notification to the selected mobile devices.
+          default: false
+          selector:
+            boolean:
         notify_mobile_devices:
           name: 📲 Mobile Devices
           description: |
@@ -245,6 +251,18 @@ blueprint:
       icon: mdi:bell-outline
       collapsed: false
       input:
+        send_alert_notification_other:
+          name: ✅ Send Alert Notification
+          description: Send the alert notification to the selected other notify targets.
+          default: true
+          selector:
+            boolean:
+        send_recovery_notification_other:
+          name: ✅ Send Recovery Notification
+          description: Send the recovery notification to the selected other notify targets.
+          default: false
+          selector:
+            boolean:
         notify_others_conditions:
           name: ⚠️ 🔇 Notification Restrictions
           description: |
@@ -354,11 +372,15 @@ variables:
   trigger_entity: !input trigger_entity
   aggregate_entities: !input aggregate_entities
   issue_state: !input issue_state
-  send_alert_notification: !input send_alert_notification
+  send_alert_notification_hass: !input send_alert_notification_hass
+  send_alert_notification_mobile: !input send_alert_notification_mobile
+  send_alert_notification_other: !input send_alert_notification_other
   duration_issue_state: !input duration_issue_state
   condition_send_notification: !input condition_send_notification
   delete_notification: !input delete_notification
-  send_recovery_notification: !input send_recovery_notification
+  send_recovery_notification_hass: !input send_recovery_notification_hass
+  send_recovery_notification_mobile: !input send_recovery_notification_mobile
+  send_recovery_notification_other: !input send_recovery_notification_other
   recovery_notification_title: !input recovery_notification_title
   recovery_notification_message: !input recovery_notification_message
   trigger_state: "{{ trigger.to_state.state if trigger.to_state is not none else 'unknown' }}"
@@ -398,7 +420,6 @@ variables:
     {% endif %}
   duration_from_issue_state: !input duration_from_issue_state
   notify_targets: !input notify_targets
-  notify_hass_panel: !input notify_hass_panel
   notification_click_url: !input notification_click_url
   recovery_notification_url: !input recovery_notification_url
   notification_title: !input notification_title
@@ -452,8 +473,6 @@ actions:
       - conditions:
           - condition: trigger
             id: send_notification
-          - condition: template
-            value_template: "{{ send_alert_notification }}"
           - condition: !input condition_send_notification
         sequence:
           - repeat:
@@ -462,7 +481,7 @@ actions:
                     - alias: Home Assistant Notify
                       if:
                         - condition: template
-                          value_template: "{{ notify_hass_panel }}"
+                          value_template: "{{ send_alert_notification_hass }}"
                       then:
                         - action: persistent_notification.create
                           data:
@@ -473,27 +492,33 @@ actions:
                       default: !input custom_action_issue_state
 
                     - alias: Mobile Devices Notify
-                      repeat:
-                        for_each: !input notify_mobile_devices
-                        sequence:
-                          - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
-                            continue_on_error: true
-                            data:
-                              message: !input notification_message
-                              title: "{{ alert_notification_title | default(notification_friendly_name, true) }}"
-                              data:
-                                clickAction: !input notification_click_url
-                                url: !input notification_click_url
-                                tag: "{{ notification_trigger }}"
-                                color: !input notification_color
-                                notification_icon: "mdi:{{ notification_icon_warning }}"
-                                push:
-                                  interruption-level: !input notification_interruption_level
-                                persistent: !input notification_persistent
-                                sticky: !input notification_persistent
+                      if:
+                        - condition: template
+                          value_template: "{{ send_alert_notification_mobile }}"
+                      then:
+                        - repeat:
+                            for_each: !input notify_mobile_devices
+                            sequence:
+                              - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                                continue_on_error: true
+                                data:
+                                  message: !input notification_message
+                                  title: "{{ alert_notification_title | default(notification_friendly_name, true) }}"
+                                  data:
+                                    clickAction: !input notification_click_url
+                                    url: !input notification_click_url
+                                    tag: "{{ notification_trigger }}"
+                                    color: !input notification_color
+                                    notification_icon: "mdi:{{ notification_icon_warning }}"
+                                    push:
+                                      interruption-level: !input notification_interruption_level
+                                    persistent: !input notification_persistent
+                                    sticky: !input notification_persistent
 
                     - alias: Other Target Notify
                       if:
+                        - condition: template
+                          value_template: "{{ send_alert_notification_other }}"
                         - condition: template
                           value_template: "{{ notify_targets | length > 0 }}"
                         - condition: !input notify_others_conditions
@@ -525,7 +550,10 @@ actions:
       - conditions:
           - condition: trigger
             id: delete_notification
-          - "{{ delete_notification or send_recovery_notification }}"
+          - >-
+            {{ delete_notification or send_recovery_notification_hass or
+               send_recovery_notification_mobile or
+               send_recovery_notification_other }}
           - >-
             {{ trigger.to_state is not none and
                trigger.to_state.state not in ['unknown', 'unavailable'] and
@@ -546,23 +574,23 @@ actions:
               recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
           - parallel:
               - alias: Recovery notification
-                if:
-                  - condition: template
-                    value_template: "{{ send_recovery_notification }}"
-                then:
-                  - parallel:
-                      - alias: Home Assistant recovery notification
-                        if:
-                          - condition: template
-                            value_template: "{{ notify_hass_panel }}"
-                        then:
-                          - action: persistent_notification.create
-                            data:
-                              notification_id: "{{ recovery_notification_trigger }}"
-                              title: "{{ recovery_notification_title_value | default(notification_friendly_name, true) }}"
-                              message: !input recovery_notification_message
-                      - alias: Mobile recovery notification
-                        repeat:
+                parallel:
+                  - alias: Home Assistant recovery notification
+                    if:
+                      - condition: template
+                        value_template: "{{ send_recovery_notification_hass }}"
+                    then:
+                      - action: persistent_notification.create
+                        data:
+                          notification_id: "{{ recovery_notification_trigger }}"
+                          title: "{{ recovery_notification_title_value | default(notification_friendly_name, true) }}"
+                          message: !input recovery_notification_message
+                  - alias: Mobile recovery notification
+                    if:
+                      - condition: template
+                        value_template: "{{ send_recovery_notification_mobile }}"
+                    then:
+                      - repeat:
                           for_each: !input notify_mobile_devices
                           sequence:
                             - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
@@ -574,22 +602,22 @@ actions:
                                   tag: "{{ recovery_notification_trigger }}"
                                   clickAction: !input recovery_notification_url
                                   url: !input recovery_notification_url
-                      - alias: Other recovery notification
-                        if:
-                          - condition: template
-                            value_template: "{{ notify_targets | length > 0 }}"
-                          - condition: !input notify_others_conditions
-                        then:
-                          - action: notify.send_message
-                            continue_on_error: true
-                            target: !input notify_targets
-                            data:
-                              message: !input recovery_notification_message
-                              title: "{{ recovery_notification_title_value | default(notification_friendly_name, true) }}"
+                  - alias: Other recovery notification
+                    if:
+                      - condition: template
+                        value_template: "{{ send_recovery_notification_other and notify_targets | length > 0 }}"
+                      - condition: !input notify_others_conditions
+                    then:
+                      - action: notify.send_message
+                        continue_on_error: true
+                        target: !input notify_targets
+                        data:
+                          message: !input recovery_notification_message
+                          title: "{{ recovery_notification_title_value | default(notification_friendly_name, true) }}"
               - alias: Mobile app devices
                 if:
                   - condition: template
-                    value_template: "{{ delete_notification }}"
+                    value_template: "{{ delete_notification and send_alert_notification_mobile }}"
                 then:
                   - repeat:
                       for_each: !input notify_mobile_devices
@@ -603,7 +631,7 @@ actions:
               - alias: Home Assistant panel
                 if:
                   - condition: template
-                    value_template: "{{ delete_notification and notify_hass_panel }}"
+                    value_template: "{{ delete_notification and send_alert_notification_hass }}"
                 then:
                   - action: persistent_notification.dismiss
                     data:

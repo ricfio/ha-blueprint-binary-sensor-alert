@@ -58,6 +58,16 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("icon: mdi:android", source)
         self.assertIn("icon: mdi:apple-ios", source)
 
+    def test_notification_controls_are_per_channel(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        for channel in ("hass", "mobile", "other"):
+            self.assertIn(f"send_alert_notification_{channel}:", source)
+            self.assertIn(f"send_recovery_notification_{channel}:", source)
+        self.assertNotIn("send_alert_notification: !input", source)
+        self.assertNotIn("send_recovery_notification: !input", source)
+        self.assertNotIn("notify_hass_panel: !input", source)
+
 
 if __name__ == "__main__":
     unittest.main()

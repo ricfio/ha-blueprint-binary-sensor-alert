@@ -22,6 +22,8 @@ configured alert delay. Alert notifications can be enabled or disabled, and
 groups can notify separately per entity or use one shared notification.
 Enable **Aggregate Entities** to use one shared notification for all selected
 entities; leave it disabled to notify each entity separately.
+Alert and recovery notifications can be enabled independently for the Home
+Assistant notification panel, mobile devices, and other notify targets.
 Recovery cleanup waits until all selected entities recover and uses the
 configured recovery delay.
 
