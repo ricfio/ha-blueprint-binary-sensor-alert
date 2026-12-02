@@ -16,6 +16,15 @@ blueprint:
       icon: mdi:door-open
       collapsed: false
       input:
+        friendly_name:
+          name: 🏷️ Friendly Name
+          description: |
+            Friendly name to use in the notifications.
+            Defaults to the entity friendly name.
+          default: ""
+          selector:
+            text:
+
         trigger_entity:
           name: 🤖 Entities
           description: |
@@ -36,15 +45,6 @@ blueprint:
           default: false
           selector:
             boolean:
-
-        friendly_name:
-          name: 🏷️ Friendly Name
-          description: |
-            Friendly name to use in the notifications.
-            Defaults to the entity friendly name.
-          default: ""
-          selector:
-            text:
 
         issue_state:
           name: ⚠️ Alert State
