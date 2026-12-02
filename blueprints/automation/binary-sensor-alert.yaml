@@ -95,7 +95,7 @@ blueprint:
               enable_day: true
 
         max_episode_duration:
-          name: ⌛ Alert Timeout
+          name: ⌛ Alert Episode Timeout
           description: |
             Maximum duration of one repeating alert episode. Zero sends only
             the initial notification.

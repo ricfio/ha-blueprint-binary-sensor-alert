@@ -100,6 +100,13 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("name: 🗑️ Clear Alert on Recovery", source)
         self.assertNotIn("delete_notification: !input", source)
 
+    def test_alert_timing_labels_are_explicit(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("name: ⏰ Alert Detection Delay", source)
+        self.assertIn("name: ⏳ Alert Repeat Interval", source)
+        self.assertIn("name: ⌛ Alert Episode Timeout", source)
+
 
 if __name__ == "__main__":
     unittest.main()
