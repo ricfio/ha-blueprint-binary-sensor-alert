@@ -213,6 +213,12 @@ blueprint:
           default: false
           selector:
             boolean:
+        notification_conditions_hass:
+          name: ⚠️ 🔇 Notification Restrictions
+          description: Conditions that must be met before sending Home Assistant panel notifications.
+          default: []
+          selector:
+            condition:
 
     notify_mobile:
       name: 🟢 6. Mobile Notifications
@@ -231,6 +237,12 @@ blueprint:
           default: false
           selector:
             boolean:
+        notification_conditions_mobile:
+          name: ⚠️ 🔇 Notification Restrictions
+          description: Conditions that must be met before sending mobile notifications.
+          default: []
+          selector:
+            condition:
         notify_mobile_devices:
           name: 📲 Mobile Devices
           description: |
@@ -263,7 +275,7 @@ blueprint:
           default: false
           selector:
             boolean:
-        notify_others_conditions:
+        notification_conditions_other:
           name: ⚠️ 🔇 Notification Restrictions
           description: |
             Conditions that must be met before sending notifications to other notify targets.
@@ -482,6 +494,7 @@ actions:
                       if:
                         - condition: template
                           value_template: "{{ send_alert_notification_hass }}"
+                        - condition: !input notification_conditions_hass
                       then:
                         - action: persistent_notification.create
                           data:
@@ -495,6 +508,7 @@ actions:
                       if:
                         - condition: template
                           value_template: "{{ send_alert_notification_mobile }}"
+                        - condition: !input notification_conditions_mobile
                       then:
                         - repeat:
                             for_each: !input notify_mobile_devices
@@ -521,7 +535,7 @@ actions:
                           value_template: "{{ send_alert_notification_other }}"
                         - condition: template
                           value_template: "{{ notify_targets | length > 0 }}"
-                        - condition: !input notify_others_conditions
+                        - condition: !input notification_conditions_other
                       then:
                         - action: notify.send_message
                           continue_on_error: true
@@ -579,6 +593,7 @@ actions:
                     if:
                       - condition: template
                         value_template: "{{ send_recovery_notification_hass }}"
+                      - condition: !input notification_conditions_hass
                     then:
                       - action: persistent_notification.create
                         data:
@@ -589,6 +604,7 @@ actions:
                     if:
                       - condition: template
                         value_template: "{{ send_recovery_notification_mobile }}"
+                      - condition: !input notification_conditions_mobile
                     then:
                       - repeat:
                           for_each: !input notify_mobile_devices
@@ -606,7 +622,7 @@ actions:
                     if:
                       - condition: template
                         value_template: "{{ send_recovery_notification_other and notify_targets | length > 0 }}"
-                      - condition: !input notify_others_conditions
+                      - condition: !input notification_conditions_other
                     then:
                       - action: notify.send_message
                         continue_on_error: true

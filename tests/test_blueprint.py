@@ -68,6 +68,15 @@ class BlueprintTest(unittest.TestCase):
         self.assertNotIn("send_recovery_notification: !input", source)
         self.assertNotIn("notify_hass_panel: !input", source)
 
+    def test_notification_restrictions_are_per_channel(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        for channel in ("hass", "mobile", "other"):
+            self.assertIn(f"notification_conditions_{channel}:", source)
+        self.assertIn("!input notification_conditions_hass", source)
+        self.assertIn("!input notification_conditions_mobile", source)
+        self.assertIn("!input notification_conditions_other", source)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,6 +24,8 @@ Enable **Aggregate Entities** to use one shared notification for all selected
 entities; leave it disabled to notify each entity separately.
 Alert and recovery notifications can be enabled independently for the Home
 Assistant notification panel, mobile devices, and other notify targets.
+Each notification channel has its own optional notification restrictions,
+which are applied independently to alert and recovery notifications.
 Recovery cleanup waits until all selected entities recover and uses the
 configured recovery delay.
 
