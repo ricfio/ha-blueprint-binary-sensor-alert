@@ -51,6 +51,13 @@ class BlueprintTest(unittest.TestCase):
             1,
         )
 
+    def test_notification_groups_use_platform_specific_icons(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("icon: mdi:cellphone-message", source)
+        self.assertIn("icon: mdi:android", source)
+        self.assertIn("icon: mdi:apple-ios", source)
+
 
 if __name__ == "__main__":
     unittest.main()

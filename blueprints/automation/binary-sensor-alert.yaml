@@ -222,7 +222,7 @@ blueprint:
 
     notify_mobile:
       name: 🟢 6. Mobile Notifications
-      icon: mdi:cellphone-android
+      icon: mdi:cellphone-message
       collapsed: false
       input:
         notify_mobile_devices:
@@ -267,7 +267,7 @@ blueprint:
 
     android_options:
       name: 🟢 8. Android Options
-      icon: mdi:bell-outline
+      icon: mdi:android
       collapsed: true
       input:
         notification_icon_warning:
@@ -313,7 +313,7 @@ blueprint:
 
     ios_options:
       name: 🟢 9. iOS Options
-      icon: mdi:bell-outline
+      icon: mdi:apple-ios
       collapsed: true
       input:
         notification_interruption_level:
