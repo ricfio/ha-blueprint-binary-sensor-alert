@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0/spec.version.html).
 
+## [Unreleased]
+
+### Changed
+
+- Reorganized blueprint inputs around Trigger, Alert Notification, and Recovery
+  Notification groups.
+- Added separate alert enablement and recovery notification URL inputs.
+- Replaced the group notification mode selector with the `Aggregate Entities`
+  boolean option.
+
+### Fixed
+
+- Ensure generated alert and recovery notification titles are never null when
+  optional title inputs are empty or absent from existing automations.
+
 ## [0.2.10] - 2026-12-01
 
 ### Changed

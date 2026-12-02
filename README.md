@@ -18,8 +18,12 @@ Home Assistant blueprint that alerts selected targets when a `binary_sensor` or
 ## Behavior and options
 
 The alert is sent after the selected entity remains in `on` or `off` for the
-configured duration. Groups can notify separately per entity or use one shared
-notification. Aggregated cleanup waits until all selected entities recover.
+configured alert delay. Alert notifications can be enabled or disabled, and
+groups can notify separately per entity or use one shared notification.
+Enable **Aggregate Entities** to use one shared notification for all selected
+entities; leave it disabled to notify each entity separately.
+Recovery cleanup waits until all selected entities recover and uses the
+configured recovery delay.
 
 Repeats use the configured interval and stop at `max_episode_duration`. A zero
 maximum duration or repeat interval sends only the initial alert. Recovery
