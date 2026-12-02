@@ -26,6 +26,8 @@ Alert and recovery notifications can be enabled independently for the Home
 Assistant notification panel, mobile devices, and other notify targets.
 Each notification channel has its own optional notification restrictions,
 which are applied independently to alert and recovery notifications.
+Trigger Conditions are evaluated immediately after any trigger and gate the
+entire automation, including alert, recovery, cleanup, and custom actions.
 Recovery cleanup waits until all selected entities recover and uses the
 configured recovery delay.
 
@@ -98,8 +100,8 @@ python3 -m unittest discover -s tests -v
   blueprint derives it as `notify.mobile_app_<device_name>` from the Companion
   App device name. After renaming a device, reload the device list and select it
   again; check **Developer tools → Actions** for the exact service.
-- If an alert is not sent, test the additional condition independently in the
-  automation editor.
+- If the automation does not run its actions, test the Trigger Conditions
+  independently in the automation editor.
 
 ## License
 

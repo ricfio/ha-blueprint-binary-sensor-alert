@@ -84,6 +84,13 @@ class BlueprintTest(unittest.TestCase):
         self.assertNotIn("  repeat_notification: !input", source)
         self.assertIn("repeat_delay_seconds > 0", source)
 
+    def test_trigger_conditions_gate_the_whole_automation(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("trigger_conditions: !input trigger_conditions", source)
+        self.assertIn("conditions:\n  - condition: !input trigger_conditions", source)
+        self.assertNotIn("condition_send_notification", source)
+
 
 if __name__ == "__main__":
     unittest.main()

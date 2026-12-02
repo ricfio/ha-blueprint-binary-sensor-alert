@@ -60,13 +60,13 @@ blueprint:
                 - "off"
 
     conditions:
-      name: 🟢 2. Condition
+      name: 🟢 2. Trigger Conditions
       icon: mdi:filter-outline
       collapsed: true
       input:
-        condition_send_notification:
-          name: 🔍 Alert Conditions
-          description: Conditions checked after the trigger before the alert notification is sent.
+        trigger_conditions:
+          name: 🔍 Trigger Conditions
+          description: Conditions that must be met immediately after the trigger before any action is executed.
           default: []
           selector:
             condition:
@@ -381,7 +381,7 @@ variables:
   send_alert_notification_mobile: !input send_alert_notification_mobile
   send_alert_notification_other: !input send_alert_notification_other
   duration_issue_state: !input duration_issue_state
-  condition_send_notification: !input condition_send_notification
+  trigger_conditions: !input trigger_conditions
   delete_notification: !input delete_notification
   send_recovery_notification_hass: !input send_recovery_notification_hass
   send_recovery_notification_mobile: !input send_recovery_notification_mobile
@@ -460,7 +460,8 @@ triggers:
     not_to: !input issue_state
     for: !input duration_from_issue_state
     id: delete_notification
-conditions: []
+conditions:
+  - condition: !input trigger_conditions
 
 actions:
   - variables:
@@ -477,7 +478,6 @@ actions:
       - conditions:
           - condition: trigger
             id: send_notification
-          - condition: !input condition_send_notification
         sequence:
           - repeat:
               sequence:
