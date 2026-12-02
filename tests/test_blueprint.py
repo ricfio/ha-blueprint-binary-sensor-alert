@@ -77,6 +77,13 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("!input notification_conditions_mobile", source)
         self.assertIn("!input notification_conditions_other", source)
 
+    def test_repeat_interval_controls_repeating_notifications(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertNotIn("        repeat_notification:", source)
+        self.assertNotIn("  repeat_notification: !input", source)
+        self.assertIn("repeat_delay_seconds > 0", source)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -77,20 +77,13 @@ blueprint:
       collapsed: false
       input:
         duration_issue_state:
-          name: ⏰ Alert Delay
+          name: ⏰ Alert Detection Delay
           description: The amount of time that the device can be in the issue state before an alert is triggered. A zero duration triggers immediately.
           default:
             minutes: 10
           selector:
             duration:
               enable_day: true
-
-        repeat_notification:
-          name: 🔁 Repeat Notification
-          description: Whether or not a notification should be repeated after a certain time.
-          default: false
-          selector:
-            boolean:
 
         time_between_repeat_notification:
           name: ⏳ Repeat Time Interval
@@ -437,7 +430,6 @@ variables:
   notification_title: !input notification_title
   alert_notification_title: !input notification_title
   recovery_notification_title_value: !input recovery_notification_title
-  repeat_notification: !input repeat_notification
   time_between_repeat_notification: !input time_between_repeat_notification
   max_episode_duration: !input max_episode_duration
   max_episode_duration_seconds: >-
@@ -546,8 +538,7 @@ actions:
 
                 - if:
                     - >-
-                      {{ repeat_notification and
-                         repeat_delay_seconds > 0 and
+                      {{ repeat_delay_seconds > 0 and
                          max_episode_duration_seconds > 0 and
                          (as_timestamp(now()) - as_timestamp(issue_started_at))
                          < max_episode_duration_seconds }}
@@ -555,7 +546,6 @@ actions:
                     - delay:
                         seconds: "{{ repeat_delay_seconds }}"
               until:
-                - "{{ not repeat_notification }}"
                 - "{{ repeat_delay_seconds <= 0 }}"
                 - >-
                   {{ max_episode_duration_seconds <= 0 or
