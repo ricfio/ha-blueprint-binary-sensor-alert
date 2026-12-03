@@ -375,17 +375,19 @@ blueprint:
             action: {}
 
 mode: restart
+max: 10
 max_exceeded: silent
 variables:
   custom_friendly_name: !input friendly_name
-  trigger_entity: !input trigger_entity
+  trigger_entities: !input trigger_entity
+  trigger_entity: "{{ trigger_entities }}"
   aggregate_entities: !input aggregate_entities
   issue_state: !input issue_state
   send_alert_notification_hass: !input send_alert_notification_hass
   send_alert_notification_mobile: !input send_alert_notification_mobile
   send_alert_notification_other: !input send_alert_notification_other
-  duration_issue_state: !input duration_issue_state
-  trigger_conditions: !input trigger_conditions
+  alert_detection_delay: !input duration_issue_state
+  conditions: !input trigger_conditions
   clear_alert_on_recovery: !input clear_alert_on_recovery
   send_recovery_notification_hass: !input send_recovery_notification_hass
   send_recovery_notification_mobile: !input send_recovery_notification_mobile
@@ -397,22 +399,17 @@ variables:
   trigger_last_changed: "{{ trigger.to_state.last_changed if trigger.to_state is not none and trigger.to_state.last_changed is not none else now() }}"
   issue_started_at: >-
     {{ trigger.from_state.last_changed
-       if trigger.id == 'delete_notification'
-       and trigger.from_state is not none
+       if trigger.from_state is not none
        and trigger.from_state.last_changed is not none
        else trigger_last_changed }}
   recovery_started_at: >-
-    {{ trigger.to_state.last_changed
-       if trigger.id == 'delete_notification'
-       and trigger.to_state is not none
-       and trigger.to_state.last_changed is not none
-       else trigger_last_changed }}
+    {{ trigger_last_changed }}
   issue_time: "{{ as_timestamp(issue_started_at, 0) | timestamp_custom('%H:%M', true) }}"
   recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
   friendly_name: >-
     {% if custom_friendly_name != '' %}
       {{ custom_friendly_name }}
-    {% elif trigger.id == 'send_notification' and aggregate_entities %}
+    {% elif trigger.id == 'issue_started' and aggregate_entities %}
       {% set issue_entity_names = expand(trigger_entity)
         | selectattr('state', 'eq', issue_state)
         | map(attribute='name')
@@ -427,48 +424,51 @@ variables:
     {% else %}
       {{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}
     {% endif %}
-  duration_from_issue_state: !input duration_from_issue_state
-  notify_targets: !input notify_targets
+  recovery_detection_delay: !input duration_from_issue_state
+  additional_notify_targets: !input notify_targets
+  notify_targets: "{{ additional_notify_targets }}"
   notification_click_url: !input notification_click_url
   recovery_notification_url: !input recovery_notification_url
   notification_title: !input notification_title
   alert_notification_title: !input notification_title
   recovery_notification_title_value: !input recovery_notification_title
-  alert_repeat_interval: !input alert_repeat_interval
-  max_episode_duration: !input max_episode_duration
-  max_episode_duration_seconds: >-
-    {{ (((max_episode_duration or {}).get('days', 0) | int) * 86400) +
-       (((max_episode_duration or {}).get('hours', 0) | int) * 3600) +
-       (((max_episode_duration or {}).get('minutes', 0) | int) * 60) +
-       ((max_episode_duration or {}).get('seconds', 0) | int) }}
+  alert_repeat_delay: !input alert_repeat_interval
+  alert_episode_timeout: !input max_episode_duration
+  alert_detection_delay_seconds: >-
+    {{ (((alert_detection_delay or {}).get('days', 0) | int) * 86400) +
+       (((alert_detection_delay or {}).get('hours', 0) | int) * 3600) +
+       (((alert_detection_delay or {}).get('minutes', 0) | int) * 60) +
+       ((alert_detection_delay or {}).get('seconds', 0) | int) }}
+  recovery_detection_delay_seconds: >-
+    {{ (((recovery_detection_delay or {}).get('days', 0) | int) * 86400) +
+       (((recovery_detection_delay or {}).get('hours', 0) | int) * 3600) +
+       (((recovery_detection_delay or {}).get('minutes', 0) | int) * 60) +
+       ((recovery_detection_delay or {}).get('seconds', 0) | int) }}
+  episode_timeout_seconds: >-
+    {{ (((alert_episode_timeout or {}).get('days', 0) | int) * 86400) +
+       (((alert_episode_timeout or {}).get('hours', 0) | int) * 3600) +
+       (((alert_episode_timeout or {}).get('minutes', 0) | int) * 60) +
+       ((alert_episode_timeout or {}).get('seconds', 0) | int) }}
   repeat_delay_seconds: >-
-    {{ (((alert_repeat_interval or {}).get('days', 0) | int) * 86400) +
-       (((alert_repeat_interval or {}).get('hours', 0) | int) * 3600) +
-       (((alert_repeat_interval or {}).get('minutes', 0) | int) * 60) +
-       ((alert_repeat_interval or {}).get('seconds', 0) | int) }}
+    {{ (((alert_repeat_delay or {}).get('days', 0) | int) * 86400) +
+       (((alert_repeat_delay or {}).get('hours', 0) | int) * 3600) +
+       (((alert_repeat_delay or {}).get('minutes', 0) | int) * 60) +
+       ((alert_repeat_delay or {}).get('seconds', 0) | int) }}
   notification_icon_warning: !input notification_icon_warning
   notification_color: !input notification_color
   notification_interruption_level: !input notification_interruption_level
-  custom_action_issue_state: !input custom_action_issue_state
-  custom_action_from_issue_state: !input custom_action_from_issue_state
 
 triggers:
   - trigger: state
     entity_id: !input trigger_entity
     to: !input issue_state
-    for: !input duration_issue_state
-    id: send_notification
-  - trigger: state
-    entity_id: !input trigger_entity
-    from: !input issue_state
-    not_to: !input issue_state
-    for: !input duration_from_issue_state
-    id: delete_notification
+    id: issue_started
 conditions:
   - condition: !input trigger_conditions
 
 actions:
   - variables:
+      alert_sent: false
       notification_trigger: >-
         {{ ('binary-sensor-alert-' ~
             (trigger_entity | join('-') if aggregate_entities
@@ -478,10 +478,25 @@ actions:
         {{ friendly_name | default(
           state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id,
           true) }}
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: !input trigger_entity
+        from: !input issue_state
+        not_to: !input issue_state
+        for: !input duration_from_issue_state
+    timeout:
+      seconds: "{{ alert_detection_delay_seconds }}"
+    continue_on_timeout: true
   - choose:
       - conditions:
-          - condition: trigger
-            id: send_notification
+          - condition: template
+            value_template: "{{ wait.completed }}"
+        sequence:
+          - stop: Recovery occurred before the alert delay elapsed.
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ not wait.completed }}"
         sequence:
           - repeat:
               sequence:
@@ -543,29 +558,41 @@ actions:
                 - if:
                     - >-
                       {{ repeat_delay_seconds > 0 and
-                         max_episode_duration_seconds > 0 and
+                         episode_timeout_seconds > 0 and
                          (as_timestamp(now()) - as_timestamp(issue_started_at))
-                         < max_episode_duration_seconds }}
+                         < episode_timeout_seconds }}
                   then:
                     - delay:
                         seconds: "{{ repeat_delay_seconds }}"
               until:
                 - "{{ repeat_delay_seconds <= 0 }}"
                 - >-
-                  {{ max_episode_duration_seconds <= 0 or
+                  {{ episode_timeout_seconds <= 0 or
                      (as_timestamp(now()) - as_timestamp(issue_started_at))
-                     >= max_episode_duration_seconds }}
+                     >= episode_timeout_seconds }}
+          - variables:
+              alert_sent: true
+          - wait_for_trigger:
+              - trigger: state
+                entity_id: !input trigger_entity
+                from: !input issue_state
+                not_to: !input issue_state
+                for: !input duration_from_issue_state
+            timeout:
+              seconds: "{{ episode_timeout_seconds }}"
+            continue_on_timeout: true
       - conditions:
-          - condition: trigger
-            id: delete_notification
+          - condition: template
+            value_template: "{{ alert_sent and wait.completed }}"
           - >-
             {{ clear_alert_on_recovery or send_recovery_notification_hass or
                send_recovery_notification_mobile or
                send_recovery_notification_other }}
           - >-
-            {{ trigger.to_state is not none and
-               trigger.to_state.state not in ['unknown', 'unavailable'] and
-               trigger.to_state.state != issue_state and
+            {{ wait.trigger is not none and
+               wait.trigger.to_state is not none and
+               wait.trigger.to_state.state not in ['unknown', 'unavailable'] and
+               wait.trigger.to_state.state != issue_state and
                (not aggregate_entities or
                 expand(trigger_entity)
                 | selectattr('state', 'eq', issue_state)
@@ -575,10 +602,10 @@ actions:
           - variables:
               friendly_name: >-
                 {{ friendly_name | default(
-                  state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id,
+                  state_attr(wait.trigger.entity_id, 'friendly_name') or wait.trigger.entity_id,
                   true) }}
-              trigger_area: "{{ trigger_area | default('unknown area', true) }}"
-              recovery_started_at: "{{ recovery_started_at | default(now(), true) }}"
+              trigger_area: "{{ area_name(wait.trigger.entity_id) or 'unknown area' }}"
+              recovery_started_at: "{{ wait.trigger.to_state.last_changed }}"
               recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
           - parallel:
               - alias: Recovery notification

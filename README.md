@@ -29,8 +29,11 @@ Each notification channel has its own optional notification restrictions,
 which are applied independently to alert and recovery notifications.
 Trigger Conditions are evaluated immediately after any trigger and gate the
 entire automation, including alert, recovery, cleanup, and custom actions.
-Recovery cleanup waits until all selected entities recover and uses the
-configured recovery delay.
+Each issue-state entry starts an in-memory episode. The alert delay is handled
+inside that episode; recovery is observed only after the alert has actually
+been sent. If recovery completes before the alert delay, the episode ends with
+no alert, cleanup, or recovery notification. Recovery cleanup waits until all
+selected entities recover and uses the configured recovery delay.
 
 Repeats use the configured interval and stop at `max_episode_duration`. A zero
 maximum duration or repeat interval sends only the initial alert. Recovery
@@ -38,8 +41,10 @@ cleanup ignores `unknown` and `unavailable` states. Recovery notifications are
 optional and use a separate identifier from the original alert; Home Assistant
 panel recovery notifications remain until manually dismissed.
 
-The automation uses `restart` mode, so a new valid trigger interrupts an active
-repeat cycle.
+The automation uses `restart` mode with an explicit concurrency limit, so a new
+valid trigger interrupts an active episode. Episode state is not persisted: a
+Home Assistant restart or automation reload can interrupt the flow and does
+not recreate an alert or recovery action.
 
 ## Inputs
 
@@ -86,7 +91,7 @@ your installation.
 
 ## Validation
 
-Install the test dependency and run the blueprint checks with:
+Install the test dependency and run the static blueprint checks with:
 
 ```bash
 python3 -m pip install -r requirements-test.txt

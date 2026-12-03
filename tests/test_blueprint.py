@@ -42,14 +42,36 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("issue_time", source)
         self.assertIn("recovery_time", source)
 
-    def test_recovery_uses_one_trigger_outside_issue_state(self):
+    def test_recovery_is_observed_inside_the_episode(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
-        self.assertIn("not_to: !input issue_state", source)
         self.assertEqual(
             len(re.findall(r"^    id: delete_notification$", source, re.MULTILINE)),
-            1,
+            0,
         )
+        self.assertEqual(len(re.findall(r"^  - trigger: state$", source, re.MULTILINE)), 1)
+        self.assertEqual(source.count("wait_for_trigger:"), 2)
+        self.assertIn('timeout:\n      seconds: "{{ alert_detection_delay_seconds }}"', source)
+        self.assertIn('for: !input duration_from_issue_state', source)
+        self.assertIn("alert_sent and wait.completed", source)
+
+    def test_alert_is_not_sent_when_recovery_precedes_alert_delay(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("Recovery occurred before the alert delay elapsed.", source)
+        self.assertIn("value_template: \"{{ not wait.completed }}\"", source)
+
+    def test_recovery_ignores_unknown_and_unavailable_states(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("wait.trigger.to_state.state not in ['unknown', 'unavailable']", source)
+
+    def test_concurrency_is_explicit(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("mode: restart", source)
+        self.assertIn("max: 10", source)
+        self.assertIn("max_exceeded: silent", source)
 
     def test_notification_groups_use_platform_specific_icons(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
@@ -99,7 +121,7 @@ class BlueprintTest(unittest.TestCase):
     def test_trigger_conditions_gate_the_whole_automation(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
-        self.assertIn("trigger_conditions: !input trigger_conditions", source)
+        self.assertIn("conditions: !input trigger_conditions", source)
         self.assertIn("conditions:\n  - condition: !input trigger_conditions", source)
         self.assertNotIn("condition_send_notification", source)
 
