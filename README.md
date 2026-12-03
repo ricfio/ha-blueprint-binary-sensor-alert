@@ -23,7 +23,8 @@ groups can notify separately per entity or use one shared notification.
 Enable **Aggregate Entities** to use one shared notification for all selected
 entities; leave it disabled to notify each entity separately.
 Alert and recovery notifications can be enabled independently for the Home
-Assistant notification panel, mobile devices, and other notify targets.
+Assistant notification panel, mobile devices, and additional notification
+targets.
 Each notification channel has its own optional notification restrictions,
 which are applied independently to alert and recovery notifications.
 Trigger Conditions are evaluated immediately after any trigger and gate the
@@ -42,9 +43,9 @@ repeat cycle.
 
 ## Inputs
 
-Key options include group mode, alert and recovery messages, notification
-targets, repeat timing, maximum episode duration, platform options, and custom
-actions.
+Key options include entity aggregation, alert and recovery messages, separate
+alert and recovery URLs, notification targets and restrictions, repeat timing,
+maximum episode duration, platform options, and custom actions.
 
 ### Template variables
 
@@ -80,8 +81,8 @@ Aggregated names list entities currently in the issue state; separate alerts
 use the triggering entity's name. In aggregated mode, `issue_started_at`,
 `recovery_started_at`, and `trigger_last_changed` refer to the entity that
 caused the trigger, not to every entity in the group. Replace the default
-`/lovelace/ROOM` click URL with a valid dashboard or deep link for your
-installation.
+`/lovelace/ROOM` alert and recovery URLs with valid dashboard or deep links for
+your installation.
 
 ## Validation
 

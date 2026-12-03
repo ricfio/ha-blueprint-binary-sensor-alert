@@ -284,7 +284,7 @@ blueprint:
         notify_targets:
           name: 🔔 Additional Notification Targets
           description: |
-            Notify entities, areas or labels, called with notify.send_message.
+            Additional notify entities, areas or labels, called with notify.send_message.
             Supports title and message only, not cleared automatically.
           default: {}
           selector:
