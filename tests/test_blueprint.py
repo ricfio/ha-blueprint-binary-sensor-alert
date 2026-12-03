@@ -181,6 +181,22 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("default: !input hook_action_on_recovery", source)
         self.assertNotIn("Notification Restrictions", source)
 
+    def test_requested_input_defaults(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("aggregate_entities:\n          name:", source)
+        self.assertIn("alert_notification_url:\n          name:", source)
+        self.assertIn("alert_detection_delay:\n          name:", source)
+        self.assertIn("alert_repeat_interval:\n          name:", source)
+        self.assertIn("recovery_notification_url:\n          name:", source)
+        self.assertIn("recovery_detection_delay:\n          name:", source)
+        self.assertIn("android_notification_persistent:\n          name:", source)
+        self.assertIn('default: ""', source)
+        self.assertIn("minutes: 15", source)
+        self.assertIn("minutes: 5", source)
+        self.assertIn("seconds: 0", source)
+        self.assertIn("default: true", source)
+
     def test_additional_notification_labels_are_explicit(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
 

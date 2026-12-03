@@ -42,7 +42,7 @@ blueprint:
         aggregate_entities:
           name: 📣 Aggregate Entities
           description: Use one shared notification for all selected entities instead of one notification per entity.
-          default: false
+          default: true
           selector:
             boolean:
 
@@ -105,7 +105,7 @@ blueprint:
           description: |
             Where the user will be taken if they tap the notification. (e.g., `/lovelace/kitchen`).
             See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#opening-a-url) for details.
-          default: "/lovelace/ROOM"
+          default: ""
           selector:
             text:
 
@@ -113,7 +113,7 @@ blueprint:
           name: ⏰ Alert Detection Delay
           description: The amount of time that the device can be in the issue state before an alert is triggered. A zero duration triggers immediately.
           default:
-            minutes: 10
+            minutes: 15
           selector:
             duration:
               enable_day: true
@@ -122,7 +122,7 @@ blueprint:
           name: ⏳ Alert Repeat Interval
           description: Delay between repeated alert notifications. Zero or empty disables repeats.
           default:
-            minutes: 10
+            minutes: 5
           selector:
             duration:
               enable_day: true
@@ -179,7 +179,7 @@ blueprint:
         recovery_notification_url:
           name: 🔗 Recovery Notification URL
           description: Where the user will be taken if they tap the recovery notification.
-          default: "/lovelace/ROOM"
+          default: ""
           selector:
             text:
 
@@ -188,7 +188,7 @@ blueprint:
           description: |
             The amount of time that the device has not been in the issue state before the alert gets removed. A zero duration removes it immediately.
           default:
-            seconds: 5
+            seconds: 0
           selector:
             duration:
               enable_day: true
@@ -334,7 +334,7 @@ blueprint:
         android_notification_persistent:
           name: 📌 Persistent Notification (Android Only)
           description: The notification cannot be closed manually. See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#persistent-notification) for details.
-          default: false
+          default: true
           selector:
             boolean:
 
