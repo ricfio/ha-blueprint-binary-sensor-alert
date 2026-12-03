@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0/spec.version.html).
 
+## [0.4.0] - 2026-12-03
+
+### Added
+
+- Added separate hooks for issue entry, alert delivery, and recovery.
+- Added aggregated recovery handling that waits for all selected entities.
+
+### Changed
+
+- Renamed blueprint sections, inputs, hooks, and alert template variables for
+  consistent alert, recovery, notification, and hook terminology.
+- Changed aggregated episodes to single-run concurrency so additional entities
+  entering the issue state do not restart an active episode.
+- Recovery now interrupts repeating alerts as soon as all selected entities
+  recover for the configured delay.
+- Updated default aggregation, alert timing, recovery timing, URLs, and Android
+  persistence settings.
+- Kept trigger conditions as global automation conditions.
+
+### Fixed
+
+- Recovery is only processed after an alert episode has sent its alert branch.
+- Recovery timestamps use the latest selected entity transition as the primary
+  value instead of the current execution time.
+- Documented and tested `unknown` and `unavailable` recovery states.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
