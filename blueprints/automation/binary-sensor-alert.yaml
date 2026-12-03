@@ -252,7 +252,7 @@ blueprint:
                 - integration: mobile_app
 
     notify_others:
-      name: 🟢 7. Other Notifications
+      name: 🟢 7. Additional Notifications
       icon: mdi:bell-outline
       collapsed: false
       input:
@@ -278,7 +278,7 @@ blueprint:
             condition:
 
         notify_targets:
-          name: 🔔 Other Notify
+          name: 🔔 Additional Notification Targets
           description: |
             Notify entities, areas or labels, called with notify.send_message.
             Supports title and message only, not cleared automatically.

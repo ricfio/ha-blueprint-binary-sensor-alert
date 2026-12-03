@@ -115,6 +115,12 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("name: 📣 Aggregate Entities", source)
         self.assertIn("name: ⚠️ Issue State", source)
 
+    def test_additional_notification_labels_are_explicit(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("name: 🟢 7. Additional Notifications", source)
+        self.assertIn("name: 🔔 Additional Notification Targets", source)
+
 
 if __name__ == "__main__":
     unittest.main()
