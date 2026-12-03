@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0/spec.version.html).
 
+## [0.4.1] - 2026-12-03
+
+### Fixed
+
+- Set the automation concurrency limit to the minimum value accepted by Home
+  Assistant while retaining `mode: single` behavior.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added
