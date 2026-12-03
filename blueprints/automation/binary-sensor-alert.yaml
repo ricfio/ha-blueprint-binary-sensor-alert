@@ -381,7 +381,7 @@ blueprint:
             action: {}
 
 mode: single
-max: 1
+max: 2
 max_exceeded: silent
 variables:
   custom_friendly_name: !input friendly_name

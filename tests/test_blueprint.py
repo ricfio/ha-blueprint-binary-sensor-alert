@@ -74,7 +74,7 @@ class BlueprintTest(unittest.TestCase):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
         self.assertIn("mode: single", source)
-        self.assertIn("max: 1", source)
+        self.assertIn("max: 2", source)
         self.assertIn("max_exceeded: silent", source)
 
     def test_aggregate_episode_waits_for_all_entities_to_recover(self):
