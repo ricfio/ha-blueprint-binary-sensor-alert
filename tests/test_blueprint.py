@@ -68,14 +68,22 @@ class BlueprintTest(unittest.TestCase):
     def test_recovery_ignores_unknown_and_unavailable_states(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
-        self.assertIn("wait.trigger.to_state.state not in ['unknown', 'unavailable']", source)
+        self.assertIn("rejectattr('state', 'in', ['unknown', 'unavailable'])", source)
 
     def test_concurrency_is_explicit(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
-        self.assertIn("mode: restart", source)
-        self.assertIn("max: 10", source)
+        self.assertIn("mode: single", source)
+        self.assertIn("max: 1", source)
         self.assertIn("max_exceeded: silent", source)
+
+    def test_aggregate_episode_waits_for_all_entities_to_recover(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertGreaterEqual(source.count("trigger: template"), 2)
+        self.assertIn("rejectattr('state', 'eq', issue_state)", source)
+        self.assertIn("rejectattr('state', 'in', ['unknown', 'unavailable'])", source)
+        self.assertIn("length == (entities | length)", source)
 
     def test_notification_groups_use_platform_specific_icons(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
