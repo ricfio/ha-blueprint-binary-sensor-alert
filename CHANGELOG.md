@@ -7,16 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Independent alert and recovery notification controls for Home Assistant,
+  mobile, and additional notification channels.
+- Per-channel notification restrictions.
+
 ### Changed
 
-- Reorganized blueprint inputs around Trigger, Alert Notification, and Recovery
-  Notification groups.
-- Added separate alert enablement and recovery notification URL inputs.
-- Replaced the group notification mode selector with the `Aggregate Entities`
-  boolean option.
+- Reorganized the blueprint editor into numbered Trigger Setup, Trigger
+  Conditions, Alert Configuration, Recovery Configuration, notification
+  channel, platform option, and Custom Actions groups.
+- Renamed and clarified user-facing inputs for trigger, alert timing, recovery
+  cleanup, notification channels, and additional notification targets.
+- Moved Trigger Conditions to the automation-level condition gate, so they
+  prevent alert, recovery, cleanup, and custom actions.
+- Replaced the repeat toggle with `Alert Repeat Interval`; zero disables
+  repeated alerts.
+- Consolidated recovery state detection into one transition trigger and
+  improved channel-specific cleanup behavior.
+- Replaced the shared Home Assistant notification toggle with per-channel
+  alert and recovery controls.
 
 ### Fixed
 
+- Prevented redundant same-state recovery trigger definitions.
 - Ensure generated alert and recovery notification titles are never null when
   optional title inputs are empty or absent from existing automations.
 
