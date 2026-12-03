@@ -5,7 +5,7 @@ blueprint:
 
     Configure delayed, repeating, grouped, recovery, Home Assistant, mobile, and custom notifications from the automation editor. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#readme) for installation, available template variables, troubleshooting, and notification details. See the [Companion App notification docs](https://companion.home-assistant.io/docs/notifications/notifications-basic/) for mobile notification options.
 
-    **Version:** `0.2.10`
+    **Version:** `0.3.0`
   domain: automation
   author: ricfio
   homeassistant:

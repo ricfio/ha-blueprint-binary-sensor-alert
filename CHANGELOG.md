@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0/spec.version.html).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-03
 
 ### Added
 
@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0
   improved channel-specific cleanup behavior.
 - Replaced the shared Home Assistant notification toggle with per-channel
   alert and recovery controls.
+
+The recovery flow refactor that would make recovery depend on an alert actually
+being sent is intentionally deferred to a future release.
 
 ### Fixed
 
