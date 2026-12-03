@@ -451,6 +451,8 @@ variables:
        (((alert_episode_timeout or {}).get('hours', 0) | int) * 3600) +
        (((alert_episode_timeout or {}).get('minutes', 0) | int) * 60) +
        ((alert_episode_timeout or {}).get('seconds', 0) | int) }}
+  recovery_watch_timeout_seconds: >-
+    {{ episode_timeout_seconds if episode_timeout_seconds > 0 else 86400 }}
   repeat_delay_seconds: >-
     {{ (((alert_repeat_interval or {}).get('days', 0) | int) * 86400) +
        (((alert_repeat_interval or {}).get('hours', 0) | int) * 3600) +
@@ -564,37 +566,31 @@ actions:
                             message: !input alert_notification_message
                             title: "{{ alert_notification_title | default(notification_friendly_name, true) }}"
 
-                - if:
-                    - >-
-                      {{ repeat_delay_seconds > 0 and
-                         episode_timeout_seconds > 0 and
-                         (as_timestamp(now()) - as_timestamp(issue_started_at))
-                         < episode_timeout_seconds }}
-                  then:
-                    - delay:
-                        seconds: "{{ repeat_delay_seconds }}"
+                - wait_for_trigger:
+                    - trigger: template
+                      value_template: >-
+                        {% set entities = expand(trigger_entities) %}
+                        {{ entities | length > 0 and
+                           entities
+                           | rejectattr('state', 'in', ['unknown', 'unavailable'])
+                           | rejectattr('state', 'eq', issue_state)
+                           | list
+                           | length == (entities | length) }}
+                      for: !input recovery_detection_delay
+                  timeout:
+                    seconds: >-
+                      {{ repeat_delay_seconds if repeat_delay_seconds > 0
+                         else recovery_watch_timeout_seconds }}
+                  continue_on_timeout: true
               until:
-                - "{{ repeat_delay_seconds <= 0 }}"
+                - "{{ wait.completed }}"
                 - >-
-                  {{ episode_timeout_seconds <= 0 or
+                  {{ repeat_delay_seconds <= 0 or
+                     episode_timeout_seconds <= 0 or
                      (as_timestamp(now()) - as_timestamp(issue_started_at))
                      >= episode_timeout_seconds }}
           - variables:
               alert_sent: true
-          - wait_for_trigger:
-              - trigger: template
-                value_template: >-
-                  {% set entities = expand(trigger_entities) %}
-                  {{ entities | length > 0 and
-                     entities
-                     | rejectattr('state', 'in', ['unknown', 'unavailable'])
-                     | rejectattr('state', 'eq', issue_state)
-                     | list
-                     | length == (entities | length) }}
-                for: !input recovery_detection_delay
-            timeout:
-              seconds: "{{ episode_timeout_seconds }}"
-            continue_on_timeout: true
       - conditions:
           - condition: template
             value_template: "{{ alert_sent and wait.completed }}"
@@ -616,7 +612,11 @@ actions:
                   state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id,
                   true) }}
               alert_trigger_area: "{{ area_name(trigger.entity_id) or 'unknown area' }}"
-              recovery_started_at: "{{ now() }}"
+              recovery_started_at: >-
+                {{ expand(trigger_entities)
+                   | map(attribute='last_changed')
+                   | map('as_timestamp', 0)
+                   | max }}
               recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
           - parallel:
               - alias: Recovery notification

@@ -85,6 +85,14 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("rejectattr('state', 'in', ['unknown', 'unavailable'])", source)
         self.assertIn("length == (entities | length)", source)
 
+    def test_recovery_interrupts_repeat_and_uses_entity_timestamps(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("wait.completed", source)
+        self.assertIn("recovery_watch_timeout_seconds", source)
+        self.assertIn("map(attribute='last_changed')", source)
+        self.assertIn("| max }}", source)
+
     def test_notification_groups_use_platform_specific_icons(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
 

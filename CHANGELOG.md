@@ -28,15 +28,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0
   improved channel-specific cleanup behavior.
 - Replaced the shared Home Assistant notification toggle with per-channel
   alert and recovery controls.
-
-The recovery flow refactor that would make recovery depend on an alert actually
-being sent is intentionally deferred to a future release.
+- Renamed blueprint sections, inputs, hooks, and alert template variables to
+  use consistent alert, recovery, notification, and hook terminology.
+- Changed aggregated episodes to single-run concurrency so additional entities
+  entering the issue state do not restart an active episode.
+- Made aggregated recovery wait for all selected entities to recover and
+  interrupt repeating alerts as soon as recovery completes.
+- Updated default alert, recovery, aggregation, persistence, and notification
+  timing values.
 
 ### Fixed
 
 - Prevented redundant same-state recovery trigger definitions.
 - Ensure generated alert and recovery notification titles are never null when
   optional title inputs are empty or absent from existing automations.
+- Preserve recovery timestamps from the latest selected entity transition
+  instead of using the current execution time as the primary value.
 
 ## [0.2.10] - 2026-12-01
 
