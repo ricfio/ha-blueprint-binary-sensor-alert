@@ -76,6 +76,39 @@ blueprint:
       icon: mdi:alert-outline
       collapsed: false
       input:
+        notification_title:
+          name: 📢 Alert Notification Title
+          description: |
+            The title of the notification. Leave empty to use `{{ friendly_name }}`.
+            Available variables: `friendly_name`,
+            `trigger_state`, `trigger_area`, `issue_time`, `issue_started_at`, and
+            `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            for details.
+          default: ""
+          selector:
+            text:
+
+        notification_message:
+          name: 📬 Alert Notification Message
+          description: |
+            The message of the notification. Available variables:
+            `friendly_name`, `trigger_state`, `trigger_area`,
+            `issue_time`, `issue_started_at`, and `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            for details.
+          default: "The {{ friendly_name }} entered the {{ trigger_state }} state in {{ trigger_area }} at {{ issue_time }}."
+          selector:
+            text:
+              multiline: true
+
+        notification_click_url:
+          name: 🔗 Alert Notification URL
+          description: |
+            Where the user will be taken if they tap the notification. (e.g., `/lovelace/kitchen`).
+            See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#opening-a-url) for details.
+          default: "/lovelace/ROOM"
+          selector:
+            text:
+
         duration_issue_state:
           name: ⏰ Alert Detection Delay
           description: The amount of time that the device can be in the issue state before an alert is triggered. A zero duration triggers immediately.
@@ -112,52 +145,11 @@ blueprint:
           selector:
             boolean:
 
-        notification_title:
-          name: 📢 Alert Notification Title
-          description: |
-            The title of the notification. Leave empty to use `{{ friendly_name }}`.
-            Available variables: `friendly_name`,
-            `trigger_state`, `trigger_area`, `issue_time`, `issue_started_at`, and
-            `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
-            for details.
-          default: ""
-          selector:
-            text:
-        notification_message:
-          name: 📬 Alert Notification Message
-          description: |
-            The message of the notification. Available variables:
-            `friendly_name`, `trigger_state`, `trigger_area`,
-            `issue_time`, `issue_started_at`, and `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
-            for details.
-          default: "The {{ friendly_name }} entered the {{ trigger_state }} state in {{ trigger_area }} at {{ issue_time }}."
-          selector:
-            text:
-              multiline: true
-        notification_click_url:
-          name: 🔗 Alert Notification URL
-          description: |
-            Where the user will be taken if they tap the notification. (e.g., `/lovelace/kitchen`).
-            See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#opening-a-url) for details.
-          default: "/lovelace/ROOM"
-          selector:
-            text:
-
     recovery_notification:
       name: 🟢 4. Recovery Configuration
       icon: mdi:check-circle-outline
       collapsed: true
       input:
-        duration_from_issue_state:
-          name: ⏰ Recovery Detection Delay
-          description: |
-            The amount of time that the device has not been in the issue state before the alert gets removed. A zero duration removes it immediately.
-          default:
-            seconds: 5
-          selector:
-            duration:
-              enable_day: true
-
         recovery_notification_title:
           name: 📢 Recovery Notification Title
           description: |
@@ -170,6 +162,7 @@ blueprint:
           default: ""
           selector:
             text:
+
         recovery_notification_message:
           name: 📬 Recovery Notification Message
           description: |
@@ -182,12 +175,23 @@ blueprint:
           selector:
             text:
               multiline: true
+
         recovery_notification_url:
           name: 🔗 Recovery Notification URL
           description: Where the user will be taken if they tap the recovery notification.
           default: "/lovelace/ROOM"
           selector:
             text:
+
+        duration_from_issue_state:
+          name: ⏰ Recovery Detection Delay
+          description: |
+            The amount of time that the device has not been in the issue state before the alert gets removed. A zero duration removes it immediately.
+          default:
+            seconds: 5
+          selector:
+            duration:
+              enable_day: true
 
     notify_hass:
       name: 🟢 5. Home Assistant Notifications
