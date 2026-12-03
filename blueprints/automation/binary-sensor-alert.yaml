@@ -60,7 +60,7 @@ blueprint:
                 - "off"
 
     conditions:
-      name: 🟢 2. Trigger Conditions
+      name: 2. Trigger Conditions
       icon: mdi:filter-outline
       collapsed: true
       input:
@@ -72,8 +72,8 @@ blueprint:
             condition:
 
     notification_content:
-      name: 🟢 3. Alert
-      icon: mdi:email-outline
+      name: 3. Alert Configuration
+      icon: mdi:alert-outline
       collapsed: false
       input:
         duration_issue_state:
@@ -144,12 +144,12 @@ blueprint:
             text:
 
     recovery_notification:
-      name: 🟢 4. Recovery
+      name: 4. Recovery Configuration
       icon: mdi:check-circle-outline
       collapsed: true
       input:
         duration_from_issue_state:
-          name: ⏰ Recovery Delay
+          name: ⏰ Recovery Detection Delay
           description: |
             The amount of time that the device has not been in the issue state before the alert gets removed. A zero duration removes it immediately.
           default:
@@ -190,7 +190,7 @@ blueprint:
             text:
 
     notify_hass:
-      name: 🟢 5. Home Assistant Notifications
+      name: 5. Home Assistant Notifications
       icon: mdi:home-assistant
       collapsed: false
       input:
@@ -214,7 +214,7 @@ blueprint:
             condition:
 
     notify_mobile:
-      name: 🟢 6. Mobile Notifications
+      name: 6. Mobile Notifications
       icon: mdi:cellphone-message
       collapsed: false
       input:
@@ -252,7 +252,7 @@ blueprint:
                 - integration: mobile_app
 
     notify_others:
-      name: 🟢 7. Additional Notifications
+      name: 7. Additional Notifications
       icon: mdi:bell-outline
       collapsed: false
       input:
@@ -289,7 +289,7 @@ blueprint:
                 domain: notify
 
     android_options:
-      name: 🟢 8. Android Options
+      name: 8. Android Options
       icon: mdi:android
       collapsed: true
       input:
@@ -335,7 +335,7 @@ blueprint:
             boolean:
 
     ios_options:
-      name: 🟢 9. iOS Options
+      name: 9. iOS Options
       icon: mdi:apple-ios
       collapsed: true
       input:
@@ -352,7 +352,7 @@ blueprint:
                 - time-sensitive
                 - critical
     custom_actions:
-      name: 🟢 10. Custom Actions
+      name: 10. Custom Actions
       description: Custom actions that can be executed when the device state enters or exits the issue state
       icon: mdi:cog-outline
       collapsed: true
