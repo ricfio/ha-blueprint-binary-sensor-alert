@@ -11,7 +11,7 @@ blueprint:
   homeassistant:
     min_version: "2024.10.0"
   input:
-    trigger_group:
+    trigger_setup:
       name: 🟢 1. Trigger Setup
       icon: mdi:door-open
       collapsed: false
@@ -25,7 +25,7 @@ blueprint:
           selector:
             text:
 
-        trigger_entity:
+        trigger_entities:
           name: 🤖 Trigger Entities
           description: |
             The entities that will trigger the automation.
@@ -59,48 +59,48 @@ blueprint:
                 - "on"
                 - "off"
 
-    conditions:
+    trigger_conditions:
       name: 🟢 2. Trigger Conditions
       icon: mdi:filter-outline
       collapsed: true
       input:
-        trigger_conditions:
+        conditions:
           name: 🔍 Trigger Conditions
           description: Conditions that must be met immediately after the trigger before any action is executed.
           default: []
           selector:
             condition:
 
-    notification_content:
+    alert_configuration:
       name: 🟢 3. Alert Configuration
       icon: mdi:alert-outline
       collapsed: false
       input:
-        notification_title:
+        alert_notification_title:
           name: 📢 Alert Notification Title
           description: |
             The title of the notification. Leave empty to use `{{ friendly_name }}`.
             Available variables: `friendly_name`,
-            `trigger_state`, `trigger_area`, `issue_time`, `issue_started_at`, and
-            `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            `alert_trigger_state`, `alert_trigger_area`, `issue_time`, `issue_started_at`, and
+            `alert_triggered_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
           default: ""
           selector:
             text:
 
-        notification_message:
+        alert_notification_message:
           name: 📬 Alert Notification Message
           description: |
             The message of the notification. Available variables:
-            `friendly_name`, `trigger_state`, `trigger_area`,
-            `issue_time`, `issue_started_at`, and `trigger_last_changed`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            `friendly_name`, `alert_trigger_state`, `alert_trigger_area`,
+            `issue_time`, `issue_started_at`, and `alert_triggered_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name }} entered the {{ trigger_state }} state in {{ trigger_area }} at {{ issue_time }}."
+          default: "The {{ friendly_name }} entered the {{ alert_trigger_state }} state in {{ alert_trigger_area }} at {{ issue_time }}."
           selector:
             text:
               multiline: true
 
-        notification_click_url:
+        alert_notification_url:
           name: 🔗 Alert Notification URL
           description: |
             Where the user will be taken if they tap the notification. (e.g., `/lovelace/kitchen`).
@@ -109,7 +109,7 @@ blueprint:
           selector:
             text:
 
-        duration_issue_state:
+        alert_detection_delay:
           name: ⏰ Alert Detection Delay
           description: The amount of time that the device can be in the issue state before an alert is triggered. A zero duration triggers immediately.
           default:
@@ -127,7 +127,7 @@ blueprint:
             duration:
               enable_day: true
 
-        max_episode_duration:
+        alert_episode_timeout:
           name: ⌛ Alert Episode Timeout
           description: |
             Maximum duration of one repeating alert episode. Zero sends only
@@ -138,14 +138,14 @@ blueprint:
             duration:
               enable_day: true
 
-        clear_alert_on_recovery:
-          name: 🗑️ Clear Alert on Recovery
+        clean_alert_on_recovery:
+          name: 🗑️ Clean Alert on Recovery
           description: Automatically clear the alert when the entity recovers.
           default: true
           selector:
             boolean:
 
-    recovery_notification:
+    recovery_configuration:
       name: 🟢 4. Recovery Configuration
       icon: mdi:check-circle-outline
       collapsed: true
@@ -155,7 +155,7 @@ blueprint:
           description: |
             The title of the recovery notification. Leave empty to use
             `{{ friendly_name }}`. Available variables:
-            `friendly_name`, `issue_state`, `trigger_area`, `issue_time`,
+            `friendly_name`, `issue_state`, `alert_trigger_area`, `issue_time`,
             `issue_started_at`, `recovery_time`, and `recovery_started_at`.
             See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
@@ -167,11 +167,11 @@ blueprint:
           name: 📬 Recovery Notification Message
           description: |
             The message of the recovery notification. Available variables:
-            `friendly_name`, `issue_state`, `trigger_area`, `issue_time`,
+            `friendly_name`, `issue_state`, `alert_trigger_area`, `issue_time`,
             `issue_started_at`, `recovery_time` (`HH:MM`), and
             `recovery_started_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name }} recovered from {{ issue_state }} in {{ trigger_area }} at {{ recovery_time }}."
+          default: "The {{ friendly_name }} recovered from {{ issue_state }} in {{ alert_trigger_area }} at {{ recovery_time }}."
           selector:
             text:
               multiline: true
@@ -183,7 +183,7 @@ blueprint:
           selector:
             text:
 
-        duration_from_issue_state:
+        recovery_detection_delay:
           name: ⏰ Recovery Detection Delay
           description: |
             The amount of time that the device has not been in the issue state before the alert gets removed. A zero duration removes it immediately.
@@ -193,54 +193,54 @@ blueprint:
             duration:
               enable_day: true
 
-    notify_hass:
+    home_assistant_notifications:
       name: 🟢 5. Home Assistant Notifications
       icon: mdi:home-assistant
       collapsed: false
       input:
-        send_alert_notification_hass:
+        notification_hass_for_alert:
           name: ✅ Home Assistant Notifications for Alert
           description: Send the alert notification to the Home Assistant notification panel.
           default: true
           selector:
             boolean:
-        send_recovery_notification_hass:
+        notification_hass_for_recovery:
           name: ✅ Home Assistant Notifications for Recovery
           description: Send the recovery notification to the Home Assistant notification panel.
           default: false
           selector:
             boolean:
-        notification_conditions_hass:
-          name: ⚠️ 🔇 Notification Restrictions
+        notification_hass_conditions:
+          name: ⚠️ 🔇 Notification Conditions
           description: Conditions that must be met before sending Home Assistant panel notifications.
           default: []
           selector:
             condition:
 
-    notify_mobile:
+    mobile_notifications:
       name: 🟢 6. Mobile Notifications
       icon: mdi:cellphone-message
       collapsed: false
       input:
-        send_alert_notification_mobile:
+        notification_mobile_for_alert:
           name: ✅ Mobile Notifications for Alert
           description: Send the alert notification to the selected mobile devices.
           default: true
           selector:
             boolean:
-        send_recovery_notification_mobile:
+        notification_mobile_for_recovery:
           name: ✅ Mobile Notifications for Recovery
           description: Send the recovery notification to the selected mobile devices.
           default: false
           selector:
             boolean:
-        notification_conditions_mobile:
-          name: ⚠️ 🔇 Notification Restrictions
+        notification_mobile_conditions:
+          name: ⚠️ 🔇 Notification Conditions
           description: Conditions that must be met before sending mobile notifications.
           default: []
           selector:
             condition:
-        notify_mobile_devices:
+        notification_mobile_devices:
           name: 📲 Mobile Devices
           description: |
             Phones and tablets running the Companion app.
@@ -255,25 +255,25 @@ blueprint:
               filter:
                 - integration: mobile_app
 
-    notify_others:
-      name: 🟢 7. Additional Notifications
+    custom_notifications:
+      name: 🟢 7. Custom Notifications
       icon: mdi:bell-outline
       collapsed: false
       input:
-        send_alert_notification_other:
-          name: ✅ Additional Notifications for Alert
+        notification_custom_for_alert:
+          name: ✅ Custom Notifications for Alert
           description: Send the alert notification to the selected other notify targets.
           default: true
           selector:
             boolean:
-        send_recovery_notification_other:
-          name: ✅ Additional Notifications for Recovery
+        notification_custom_for_recovery:
+          name: ✅ Custom Notifications for Recovery
           description: Send the recovery notification to the selected other notify targets.
           default: false
           selector:
             boolean:
-        notification_conditions_other:
-          name: ⚠️ 🔇 Notification Restrictions
+        notification_custom_conditions:
+          name: ⚠️ 🔇 Notification Conditions
           description: |
             Conditions that must be met before sending notifications to other notify targets.
             Useful for restricting notifications based on modes such as Silent Mode or Do Not Disturb.
@@ -281,8 +281,8 @@ blueprint:
           selector:
             condition:
 
-        notify_targets:
-          name: 🔔 Additional Notification Targets
+        notification_custom_targets:
+          name: 🔔 Custom Notification Targets
           description: |
             Additional notify entities, areas or labels, called with notify.send_message.
             Supports title and message only, not cleared automatically.
@@ -297,7 +297,7 @@ blueprint:
       icon: mdi:android
       collapsed: true
       input:
-        notification_icon_warning:
+        android_notification_icon:
           name: 🚨 Notification Icon (Android Only)
           description: |
             The icon that is shown when the issue is reported. (e.g., `mdi:fridge-alert`) See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#opening-a-url) for details.
@@ -318,7 +318,7 @@ blueprint:
                 - window-closed
                 - window-open
                 - window-open-variant
-        notification_color:
+        android_notification_color:
           name: 🌈 Notification Color (Android Only)
           description: The color of the notification. See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#notification-color) for details.
           default: "red"
@@ -331,7 +331,7 @@ blueprint:
                 - "green"
                 - "blue"
                 - "purple"
-        notification_persistent:
+        android_notification_persistent:
           name: 📌 Persistent Notification (Android Only)
           description: The notification cannot be closed manually. See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#persistent-notification) for details.
           default: false
@@ -343,7 +343,7 @@ blueprint:
       icon: mdi:apple-ios
       collapsed: true
       input:
-        notification_interruption_level:
+        ios_interruption_level:
           name: 🔔 Interruption Level (iOS Only)
           description: |
             The intrusiveness of the notification received. This also determines whether the notification will be delivered while the device is in a focus mode. See [documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/#interruption-level) for details.
@@ -355,21 +355,27 @@ blueprint:
                 - active
                 - time-sensitive
                 - critical
-    custom_actions:
-      name: 🟢 10. Custom Actions
+    hooks_actions:
+      name: 🟢 10. Hooks Actions
       description: Custom actions that can be executed when the device state enters or exits the issue state
       icon: mdi:cog-outline
       collapsed: true
       input:
-        custom_action_issue_state:
-          name: ⚙️ Custom Action Issue State
+        hook_action_on_alert:
+          name: ⚙️ Hook Action on Alert
           description: Custom actions that are executed when the device state enters the issue state.
           default: []
           selector:
             action: {}
-        custom_action_from_issue_state:
-          name: ⚙️ Custom Action From Issue State
+        hook_action_on_recovery:
+          name: ⚙️ Hook Action on Recovery
           description: Custom actions that are executed when the device state exits the issue state.
+          default: []
+          selector:
+            action: {}
+        hook_action_on_issue:
+          name: ⚙️ Hook Action on Issue
+          description: Custom actions executed after the global conditions when an entity enters the issue state.
           default: []
           selector:
             action: {}
@@ -379,38 +385,37 @@ max: 10
 max_exceeded: silent
 variables:
   custom_friendly_name: !input friendly_name
-  trigger_entities: !input trigger_entity
-  trigger_entity: "{{ trigger_entities }}"
+  trigger_entities: !input trigger_entities
   aggregate_entities: !input aggregate_entities
   issue_state: !input issue_state
-  send_alert_notification_hass: !input send_alert_notification_hass
-  send_alert_notification_mobile: !input send_alert_notification_mobile
-  send_alert_notification_other: !input send_alert_notification_other
-  alert_detection_delay: !input duration_issue_state
-  conditions: !input trigger_conditions
-  clear_alert_on_recovery: !input clear_alert_on_recovery
-  send_recovery_notification_hass: !input send_recovery_notification_hass
-  send_recovery_notification_mobile: !input send_recovery_notification_mobile
-  send_recovery_notification_other: !input send_recovery_notification_other
+  notification_hass_for_alert: !input notification_hass_for_alert
+  notification_mobile_for_alert: !input notification_mobile_for_alert
+  notification_custom_for_alert: !input notification_custom_for_alert
+  alert_detection_delay: !input alert_detection_delay
+  conditions: !input conditions
+  clean_alert_on_recovery: !input clean_alert_on_recovery
+  notification_hass_for_recovery: !input notification_hass_for_recovery
+  notification_mobile_for_recovery: !input notification_mobile_for_recovery
+  notification_custom_for_recovery: !input notification_custom_for_recovery
   recovery_notification_title: !input recovery_notification_title
   recovery_notification_message: !input recovery_notification_message
-  trigger_state: "{{ trigger.to_state.state if trigger.to_state is not none else 'unknown' }}"
-  trigger_area: "{{ area_name(trigger.entity_id) or 'unknown area' }}"
-  trigger_last_changed: "{{ trigger.to_state.last_changed if trigger.to_state is not none and trigger.to_state.last_changed is not none else now() }}"
+  alert_trigger_state: "{{ trigger.to_state.state if trigger.to_state is not none else 'unknown' }}"
+  alert_trigger_area: "{{ area_name(trigger.entity_id) or 'unknown area' }}"
+  alert_triggered_at: "{{ trigger.to_state.last_changed if trigger.to_state is not none and trigger.to_state.last_changed is not none else now() }}"
   issue_started_at: >-
     {{ trigger.from_state.last_changed
        if trigger.from_state is not none
        and trigger.from_state.last_changed is not none
-       else trigger_last_changed }}
+       else alert_triggered_at }}
   recovery_started_at: >-
-    {{ trigger_last_changed }}
+    {{ alert_triggered_at }}
   issue_time: "{{ as_timestamp(issue_started_at, 0) | timestamp_custom('%H:%M', true) }}"
   recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
   friendly_name: >-
     {% if custom_friendly_name != '' %}
       {{ custom_friendly_name }}
     {% elif trigger.id == 'issue_started' and aggregate_entities %}
-      {% set issue_entity_names = expand(trigger_entity)
+      {% set issue_entity_names = expand(trigger_entities)
         | selectattr('state', 'eq', issue_state)
         | map(attribute='name')
         | list %}
@@ -424,16 +429,13 @@ variables:
     {% else %}
       {{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}
     {% endif %}
-  recovery_detection_delay: !input duration_from_issue_state
-  additional_notify_targets: !input notify_targets
-  notify_targets: "{{ additional_notify_targets }}"
-  notification_click_url: !input notification_click_url
+  recovery_detection_delay: !input recovery_detection_delay
+  notification_custom_targets: !input notification_custom_targets
   recovery_notification_url: !input recovery_notification_url
-  notification_title: !input notification_title
-  alert_notification_title: !input notification_title
+  alert_notification_title: !input alert_notification_title
   recovery_notification_title_value: !input recovery_notification_title
-  alert_repeat_delay: !input alert_repeat_interval
-  alert_episode_timeout: !input max_episode_duration
+  alert_repeat_interval: !input alert_repeat_interval
+  alert_episode_timeout: !input alert_episode_timeout
   alert_detection_delay_seconds: >-
     {{ (((alert_detection_delay or {}).get('days', 0) | int) * 86400) +
        (((alert_detection_delay or {}).get('hours', 0) | int) * 3600) +
@@ -450,40 +452,42 @@ variables:
        (((alert_episode_timeout or {}).get('minutes', 0) | int) * 60) +
        ((alert_episode_timeout or {}).get('seconds', 0) | int) }}
   repeat_delay_seconds: >-
-    {{ (((alert_repeat_delay or {}).get('days', 0) | int) * 86400) +
-       (((alert_repeat_delay or {}).get('hours', 0) | int) * 3600) +
-       (((alert_repeat_delay or {}).get('minutes', 0) | int) * 60) +
-       ((alert_repeat_delay or {}).get('seconds', 0) | int) }}
-  notification_icon_warning: !input notification_icon_warning
-  notification_color: !input notification_color
-  notification_interruption_level: !input notification_interruption_level
+    {{ (((alert_repeat_interval or {}).get('days', 0) | int) * 86400) +
+       (((alert_repeat_interval or {}).get('hours', 0) | int) * 3600) +
+       (((alert_repeat_interval or {}).get('minutes', 0) | int) * 60) +
+       ((alert_repeat_interval or {}).get('seconds', 0) | int) }}
+  android_notification_icon: !input android_notification_icon
+  android_notification_color: !input android_notification_color
+  ios_interruption_level: !input ios_interruption_level
 
 triggers:
   - trigger: state
-    entity_id: !input trigger_entity
+    entity_id: !input trigger_entities
     to: !input issue_state
     id: issue_started
 conditions:
-  - condition: !input trigger_conditions
+  - condition: !input conditions
 
 actions:
   - variables:
       alert_sent: false
       notification_trigger: >-
         {{ ('binary-sensor-alert-' ~
-            (trigger_entity | join('-') if aggregate_entities
+            (trigger_entities | join('-') if aggregate_entities
              else trigger.entity_id | replace('.', '-')))[-40:] }}
       recovery_notification_trigger: "{{ (notification_trigger ~ '-recovery')[-40:] }}"
       notification_friendly_name: >-
         {{ friendly_name | default(
           state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id,
           true) }}
+  - choose: []
+    default: !input hook_action_on_issue
   - wait_for_trigger:
       - trigger: state
-        entity_id: !input trigger_entity
+        entity_id: !input trigger_entities
         from: !input issue_state
         not_to: !input issue_state
-        for: !input duration_from_issue_state
+        for: !input recovery_detection_delay
     timeout:
       seconds: "{{ alert_detection_delay_seconds }}"
     continue_on_timeout: true
@@ -504,55 +508,55 @@ actions:
                     - alias: Home Assistant Notify
                       if:
                         - condition: template
-                          value_template: "{{ send_alert_notification_hass }}"
-                        - condition: !input notification_conditions_hass
+                          value_template: "{{ notification_hass_for_alert }}"
+                        - condition: !input notification_hass_conditions
                       then:
                         - action: persistent_notification.create
                           data:
                             notification_id: "{{ notification_trigger }}"
                             title: "{{ alert_notification_title | default(notification_friendly_name, true) }}"
-                            message: !input notification_message
+                            message: !input alert_notification_message
                     - choose: []
-                      default: !input custom_action_issue_state
+                      default: !input hook_action_on_alert
 
                     - alias: Mobile Devices Notify
                       if:
                         - condition: template
-                          value_template: "{{ send_alert_notification_mobile }}"
-                        - condition: !input notification_conditions_mobile
+                          value_template: "{{ notification_mobile_for_alert }}"
+                        - condition: !input notification_mobile_conditions
                       then:
                         - repeat:
-                            for_each: !input notify_mobile_devices
+                            for_each: !input notification_mobile_devices
                             sequence:
                               - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
                                 continue_on_error: true
                                 data:
-                                  message: !input notification_message
+                                  message: !input alert_notification_message
                                   title: "{{ alert_notification_title | default(notification_friendly_name, true) }}"
                                   data:
-                                    clickAction: !input notification_click_url
-                                    url: !input notification_click_url
+                                    clickAction: !input alert_notification_url
+                                    url: !input alert_notification_url
                                     tag: "{{ notification_trigger }}"
-                                    color: !input notification_color
-                                    notification_icon: "mdi:{{ notification_icon_warning }}"
+                                    color: !input android_notification_color
+                                    notification_icon: "mdi:{{ android_notification_icon }}"
                                     push:
-                                      interruption-level: !input notification_interruption_level
-                                    persistent: !input notification_persistent
-                                    sticky: !input notification_persistent
+                                      interruption-level: !input ios_interruption_level
+                                    persistent: !input android_notification_persistent
+                                    sticky: !input android_notification_persistent
 
                     - alias: Other Target Notify
                       if:
                         - condition: template
-                          value_template: "{{ send_alert_notification_other }}"
+                          value_template: "{{ notification_custom_for_alert }}"
                         - condition: template
-                          value_template: "{{ notify_targets | length > 0 }}"
-                        - condition: !input notification_conditions_other
+                          value_template: "{{ notification_custom_targets | length > 0 }}"
+                        - condition: !input notification_custom_conditions
                       then:
                         - action: notify.send_message
                           continue_on_error: true
-                          target: !input notify_targets
+                          target: !input notification_custom_targets
                           data:
-                            message: !input notification_message
+                            message: !input alert_notification_message
                             title: "{{ alert_notification_title | default(notification_friendly_name, true) }}"
 
                 - if:
@@ -574,10 +578,10 @@ actions:
               alert_sent: true
           - wait_for_trigger:
               - trigger: state
-                entity_id: !input trigger_entity
+                entity_id: !input trigger_entities
                 from: !input issue_state
                 not_to: !input issue_state
-                for: !input duration_from_issue_state
+                for: !input recovery_detection_delay
             timeout:
               seconds: "{{ episode_timeout_seconds }}"
             continue_on_timeout: true
@@ -585,16 +589,16 @@ actions:
           - condition: template
             value_template: "{{ alert_sent and wait.completed }}"
           - >-
-            {{ clear_alert_on_recovery or send_recovery_notification_hass or
-               send_recovery_notification_mobile or
-               send_recovery_notification_other }}
+            {{ clean_alert_on_recovery or notification_hass_for_recovery or
+               notification_mobile_for_recovery or
+               notification_custom_for_recovery }}
           - >-
             {{ wait.trigger is not none and
                wait.trigger.to_state is not none and
                wait.trigger.to_state.state not in ['unknown', 'unavailable'] and
                wait.trigger.to_state.state != issue_state and
                (not aggregate_entities or
-                expand(trigger_entity)
+                expand(trigger_entities)
                 | selectattr('state', 'eq', issue_state)
                 | list
                 | length == 0) }}
@@ -604,7 +608,7 @@ actions:
                 {{ friendly_name | default(
                   state_attr(wait.trigger.entity_id, 'friendly_name') or wait.trigger.entity_id,
                   true) }}
-              trigger_area: "{{ area_name(wait.trigger.entity_id) or 'unknown area' }}"
+              alert_trigger_area: "{{ area_name(wait.trigger.entity_id) or 'unknown area' }}"
               recovery_started_at: "{{ wait.trigger.to_state.last_changed }}"
               recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
           - parallel:
@@ -613,8 +617,8 @@ actions:
                   - alias: Home Assistant recovery notification
                     if:
                       - condition: template
-                        value_template: "{{ send_recovery_notification_hass }}"
-                      - condition: !input notification_conditions_hass
+                        value_template: "{{ notification_hass_for_recovery }}"
+                      - condition: !input notification_hass_conditions
                     then:
                       - action: persistent_notification.create
                         data:
@@ -624,11 +628,11 @@ actions:
                   - alias: Mobile recovery notification
                     if:
                       - condition: template
-                        value_template: "{{ send_recovery_notification_mobile }}"
-                      - condition: !input notification_conditions_mobile
+                        value_template: "{{ notification_mobile_for_recovery }}"
+                      - condition: !input notification_mobile_conditions
                     then:
                       - repeat:
-                          for_each: !input notify_mobile_devices
+                          for_each: !input notification_mobile_devices
                           sequence:
                             - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
                               continue_on_error: true
@@ -642,22 +646,22 @@ actions:
                   - alias: Other recovery notification
                     if:
                       - condition: template
-                        value_template: "{{ send_recovery_notification_other and notify_targets | length > 0 }}"
-                      - condition: !input notification_conditions_other
+                        value_template: "{{ notification_custom_for_recovery and notification_custom_targets | length > 0 }}"
+                      - condition: !input notification_custom_conditions
                     then:
                       - action: notify.send_message
                         continue_on_error: true
-                        target: !input notify_targets
+                        target: !input notification_custom_targets
                         data:
                           message: !input recovery_notification_message
                           title: "{{ recovery_notification_title_value | default(notification_friendly_name, true) }}"
               - alias: Mobile app devices
                 if:
                   - condition: template
-                    value_template: "{{ clear_alert_on_recovery and send_alert_notification_mobile }}"
+                    value_template: "{{ clean_alert_on_recovery and notification_mobile_for_alert }}"
                 then:
                   - repeat:
-                      for_each: !input notify_mobile_devices
+                      for_each: !input notification_mobile_devices
                       sequence:
                         - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
                           continue_on_error: true
@@ -668,10 +672,10 @@ actions:
               - alias: Home Assistant panel
                 if:
                   - condition: template
-                    value_template: "{{ clear_alert_on_recovery and send_alert_notification_hass }}"
+                    value_template: "{{ clean_alert_on_recovery and notification_hass_for_alert }}"
                 then:
                   - action: persistent_notification.dismiss
                     data:
                       notification_id: "{{ notification_trigger }}"
               - choose: []
-                default: !input custom_action_from_issue_state
+                default: !input hook_action_on_recovery

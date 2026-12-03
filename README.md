@@ -35,7 +35,7 @@ been sent. If recovery completes before the alert delay, the episode ends with
 no alert, cleanup, or recovery notification. Recovery cleanup waits until all
 selected entities recover and uses the configured recovery delay.
 
-Repeats use the configured interval and stop at `max_episode_duration`. A zero
+Repeats use the configured interval and stop at `alert_episode_timeout`. A zero
 maximum duration or repeat interval sends only the initial alert. Recovery
 cleanup ignores `unknown` and `unavailable` states. Recovery notifications are
 optional and use a separate identifier from the original alert; Home Assistant
@@ -64,9 +64,9 @@ Alert and recovery title/message templates can use:
   messages.
 - `issue_time`: issue transition time formatted as `HH:MM`.
 - `recovery_time`: recovery transition time formatted as `HH:MM`.
-- `trigger_state`: the state associated with the current trigger.
-- `trigger_area`: the entity area, or `unknown area` when no area is assigned.
-- `trigger_last_changed`: the last-changed timestamp of the triggering entity.
+- `alert_trigger_state`: the state associated with the alert trigger.
+- `alert_trigger_area`: the entity area, or `unknown area` when no area is assigned.
+- `alert_triggered_at`: the timestamp when the alert episode was triggered.
   It is retained for custom-template compatibility; use `issue_started_at` or
   `recovery_started_at` when the notification type matters.
 
@@ -84,7 +84,7 @@ refer to when it left that state.
 
 Aggregated names list entities currently in the issue state; separate alerts
 use the triggering entity's name. In aggregated mode, `issue_started_at`,
-`recovery_started_at`, and `trigger_last_changed` refer to the entity that
+`recovery_started_at`, and `alert_triggered_at` refer to the entity that
 caused the trigger, not to every entity in the group. Replace the default
 `/lovelace/ROOM` alert and recovery URLs with valid dashboard or deep links for
 your installation.
