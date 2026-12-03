@@ -195,13 +195,13 @@ blueprint:
       collapsed: false
       input:
         send_alert_notification_hass:
-          name: ✅ Send Alert Notification
+          name: ✅ Home Assistant Notifications for Alert
           description: Send the alert notification to the Home Assistant notification panel.
           default: true
           selector:
             boolean:
         send_recovery_notification_hass:
-          name: ✅ Send Recovery Notification
+          name: ✅ Home Assistant Notifications for Recovery
           description: Send the recovery notification to the Home Assistant notification panel.
           default: false
           selector:
@@ -219,13 +219,13 @@ blueprint:
       collapsed: false
       input:
         send_alert_notification_mobile:
-          name: ✅ Send Alert Notification
+          name: ✅ Mobile Notifications for Alert
           description: Send the alert notification to the selected mobile devices.
           default: true
           selector:
             boolean:
         send_recovery_notification_mobile:
-          name: ✅ Send Recovery Notification
+          name: ✅ Mobile Notifications for Recovery
           description: Send the recovery notification to the selected mobile devices.
           default: false
           selector:
@@ -257,13 +257,13 @@ blueprint:
       collapsed: false
       input:
         send_alert_notification_other:
-          name: ✅ Send Alert Notification
+          name: ✅ Additional Notifications for Alert
           description: Send the alert notification to the selected other notify targets.
           default: true
           selector:
             boolean:
         send_recovery_notification_other:
-          name: ✅ Send Recovery Notification
+          name: ✅ Additional Notifications for Recovery
           description: Send the recovery notification to the selected other notify targets.
           default: false
           selector:

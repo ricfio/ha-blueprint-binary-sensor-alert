@@ -68,6 +68,15 @@ class BlueprintTest(unittest.TestCase):
         self.assertNotIn("send_alert_notification: !input", source)
         self.assertNotIn("send_recovery_notification: !input", source)
         self.assertNotIn("notify_hass_panel: !input", source)
+        for label in (
+            "Home Assistant Notifications for Alert",
+            "Home Assistant Notifications for Recovery",
+            "Mobile Notifications for Alert",
+            "Mobile Notifications for Recovery",
+            "Additional Notifications for Alert",
+            "Additional Notifications for Recovery",
+        ):
+            self.assertIn(f"name: ✅ {label}", source)
 
     def test_notification_restrictions_are_per_channel(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
