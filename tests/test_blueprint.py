@@ -120,7 +120,7 @@ class BlueprintTest(unittest.TestCase):
     def test_trigger_labels_are_explicit(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
-        self.assertIn("name: 1. Trigger Setup", source)
+        self.assertIn("name: 🟢 1. Trigger Setup", source)
         self.assertIn("name: 🤖 Trigger Entities", source)
         self.assertIn("name: 📣 Aggregate Entities", source)
         self.assertIn("name: ⚠️ Issue State", source)
@@ -128,7 +128,7 @@ class BlueprintTest(unittest.TestCase):
     def test_additional_notification_labels_are_explicit(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
-        self.assertIn("name: 7. Additional Notifications", source)
+        self.assertIn("name: 🟢 7. Additional Notifications", source)
         self.assertIn("name: 🔔 Additional Notification Targets", source)
 
 
