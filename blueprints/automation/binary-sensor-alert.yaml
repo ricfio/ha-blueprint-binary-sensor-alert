@@ -12,7 +12,7 @@ blueprint:
     min_version: "2024.10.0"
   input:
     trigger_group:
-      name: 1. Trigger
+      name: 1. Trigger Setup
       icon: mdi:door-open
       collapsed: false
       input:
@@ -26,7 +26,7 @@ blueprint:
             text:
 
         trigger_entity:
-          name: 🤖 Entities
+          name: 🤖 Trigger Entities
           description: |
             The entities that will trigger the automation.
             This must be a `binary_sensor` or `input_boolean`.
@@ -40,14 +40,14 @@ blueprint:
               reorder: true
 
         aggregate_entities:
-          name: 📣 Aggregated
+          name: 📣 Aggregate Entities
           description: Use one shared notification for all selected entities instead of one notification per entity.
           default: false
           selector:
             boolean:
 
         issue_state:
-          name: ⚠️ Alert State
+          name: ⚠️ Issue State
           description: |
             The state that triggers the automation.
             It can only be on or off due to the nature of trigger entities.

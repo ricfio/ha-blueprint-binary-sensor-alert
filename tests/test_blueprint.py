@@ -107,6 +107,14 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("name: ⏳ Alert Repeat Interval", source)
         self.assertIn("name: ⌛ Alert Episode Timeout", source)
 
+    def test_trigger_labels_are_explicit(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("name: 1. Trigger Setup", source)
+        self.assertIn("name: 🤖 Trigger Entities", source)
+        self.assertIn("name: 📣 Aggregate Entities", source)
+        self.assertIn("name: ⚠️ Issue State", source)
+
 
 if __name__ == "__main__":
     unittest.main()
