@@ -40,6 +40,8 @@ maximum duration or repeat interval sends only the initial alert. Recovery
 cleanup ignores `unknown` and `unavailable` states. Recovery notifications are
 optional and use a separate identifier from the original alert; Home Assistant
 panel recovery notifications remain until manually dismissed.
+Once recovery is detected, the repeat loop is stopped explicitly and cannot
+send further alert repeats for that episode.
 
 The automation uses `restart` mode with an explicit concurrency limit, so a new
 valid trigger interrupts an active episode. Episode state is not persisted: a

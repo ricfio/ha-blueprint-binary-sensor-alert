@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- Route alert-delay completion and recovery through explicit state variables,
+  stopping alert repeats and selecting the recovery branch after recovery.
+- Fix repeat termination so recovery and episode timeout are alternative exit
+  conditions rather than simultaneous requirements.
+- Execute the recovery branch in a separate choice after the alert branch, so
+  a detected recovery is not skipped by the first matching choice.
+
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v1.0.0/spec.version.html).
 

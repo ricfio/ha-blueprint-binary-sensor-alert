@@ -46,6 +46,30 @@ class BlueprintTest(unittest.TestCase):
         self.assertNotIn("{{ trigger_state }}", source)
         self.assertNotIn("{{ trigger_area }}", source)
 
+    def test_issue_timestamp_uses_issue_state_transition(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("{{ trigger.to_state.last_changed", source)
+        self.assertNotIn("{{ trigger.from_state.last_changed", source)
+
+    def test_recovery_time_is_rendered_after_recovery_timestamp(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn(
+            "recovery_started_at: >-\n                {{ expand(trigger_entities)",
+            source,
+        )
+        self.assertIn(
+            "- variables:\n              recovery_time: \"{{ as_local(as_datetime(recovery_started_at))",
+            source,
+        )
+
+    def test_times_are_formatted_in_home_assistant_local_timezone(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertNotIn("timestamp_custom('%H:%M', true)", source)
+        self.assertEqual(source.count("as_local(as_datetime("), 3)
+
     def test_recovery_is_observed_inside_the_episode(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
@@ -57,13 +81,13 @@ class BlueprintTest(unittest.TestCase):
         self.assertEqual(source.count("wait_for_trigger:"), 2)
         self.assertIn('timeout:\n      seconds: "{{ alert_detection_delay_seconds }}"', source)
         self.assertIn('for: !input recovery_detection_delay', source)
-        self.assertIn("alert_sent and wait.completed", source)
+        self.assertIn("alert_sent and recovery_detected | default(false)", source)
 
     def test_alert_is_not_sent_when_recovery_precedes_alert_delay(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
         self.assertIn("Recovery occurred before the alert delay elapsed.", source)
-        self.assertIn("value_template: \"{{ not wait.completed }}\"", source)
+        self.assertIn("alert_delay_elapsed: \"{{ not wait.completed }}\"", source)
 
     def test_recovery_ignores_unknown_and_unavailable_states(self):
         source = BLUEPRINT.read_text(encoding="utf-8")
@@ -92,6 +116,25 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("recovery_watch_timeout_seconds", source)
         self.assertIn("map(attribute='last_changed')", source)
         self.assertIn("| max }}", source)
+
+    def test_recovery_state_is_explicitly_carried_out_of_repeat(self):
+        source = BLUEPRINT.read_text(encoding="utf-8")
+
+        self.assertIn("recovery_detected: false", source)
+        self.assertIn("recovery_detected: \"{{ wait.completed }}\"", source)
+        self.assertIn("recovery_before_alert: \"{{ wait.completed }}\"", source)
+        self.assertIn("alert_delay_elapsed: \"{{ not wait.completed }}\"", source)
+        self.assertIn("value_template: \"{{ recovery_before_alert }}\"", source)
+        self.assertIn("value_template: \"{{ alert_delay_elapsed }}\"", source)
+        self.assertIn(
+            "until:\n                - >-\n                  {{ recovery_detected or",
+            source,
+        )
+        self.assertIn(
+            "{{ alert_sent and recovery_detected | default(false) }}",
+            source,
+        )
+        self.assertGreaterEqual(source.count("  - choose:\n      - conditions:"), 3)
 
     def test_notification_groups_use_platform_specific_icons(self):
         source = BLUEPRINT.read_text(encoding="utf-8")

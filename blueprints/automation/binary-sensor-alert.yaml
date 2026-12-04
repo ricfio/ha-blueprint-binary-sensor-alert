@@ -403,14 +403,14 @@ variables:
   alert_trigger_area: "{{ area_name(trigger.entity_id) or 'unknown area' }}"
   alert_triggered_at: "{{ trigger.to_state.last_changed if trigger.to_state is not none and trigger.to_state.last_changed is not none else now() }}"
   issue_started_at: >-
-    {{ trigger.from_state.last_changed
-       if trigger.from_state is not none
-       and trigger.from_state.last_changed is not none
+    {{ trigger.to_state.last_changed
+       if trigger.to_state is not none
+       and trigger.to_state.last_changed is not none
        else alert_triggered_at }}
   recovery_started_at: >-
     {{ alert_triggered_at }}
-  issue_time: "{{ as_timestamp(issue_started_at, 0) | timestamp_custom('%H:%M', true) }}"
-  recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
+  issue_time: "{{ as_local(as_datetime(issue_started_at)).strftime('%H:%M') }}"
+  recovery_time: "{{ as_local(as_datetime(recovery_started_at)).strftime('%H:%M') }}"
   friendly_name: >-
     {% if custom_friendly_name != '' %}
       {{ custom_friendly_name }}
@@ -498,17 +498,22 @@ actions:
     timeout:
       seconds: "{{ alert_detection_delay_seconds }}"
     continue_on_timeout: true
+  - variables:
+      recovery_before_alert: "{{ wait.completed }}"
+      alert_delay_elapsed: "{{ not wait.completed }}"
   - choose:
       - conditions:
           - condition: template
-            value_template: "{{ wait.completed }}"
+            value_template: "{{ recovery_before_alert }}"
         sequence:
           - stop: Recovery occurred before the alert delay elapsed.
   - choose:
       - conditions:
           - condition: template
-            value_template: "{{ not wait.completed }}"
+            value_template: "{{ alert_delay_elapsed }}"
         sequence:
+          - variables:
+              recovery_detected: false
           - repeat:
               sequence:
                 - parallel:
@@ -582,18 +587,21 @@ actions:
                       {{ repeat_delay_seconds if repeat_delay_seconds > 0
                          else recovery_watch_timeout_seconds }}
                   continue_on_timeout: true
+                - variables:
+                    recovery_detected: "{{ wait.completed }}"
               until:
-                - "{{ wait.completed }}"
                 - >-
-                  {{ repeat_delay_seconds <= 0 or
+                  {{ recovery_detected or
+                     repeat_delay_seconds <= 0 or
                      episode_timeout_seconds <= 0 or
                      (as_timestamp(now()) - as_timestamp(issue_started_at))
                      >= episode_timeout_seconds }}
           - variables:
               alert_sent: true
+  - choose:
       - conditions:
           - condition: template
-            value_template: "{{ alert_sent and wait.completed }}"
+            value_template: "{{ alert_sent and recovery_detected | default(false) }}"
           - >-
             {{ clean_alert_on_recovery or notification_hass_for_recovery or
                notification_mobile_for_recovery or
@@ -617,7 +625,8 @@ actions:
                    | map(attribute='last_changed')
                    | map('as_timestamp', 0)
                    | max }}
-              recovery_time: "{{ as_timestamp(recovery_started_at, 0) | timestamp_custom('%H:%M', true) }}"
+          - variables:
+              recovery_time: "{{ as_local(as_datetime(recovery_started_at)).strftime('%H:%M') }}"
           - parallel:
               - alias: Recovery notification
                 parallel:
