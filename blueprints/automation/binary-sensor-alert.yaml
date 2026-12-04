@@ -66,7 +66,10 @@ blueprint:
       input:
         conditions:
           name: 🔍 Trigger Conditions
-          description: Conditions that must be met immediately after the trigger before any action is executed.
+          description: |
+            All conditions must be true immediately after the trigger. If any
+            condition is false, unknown, or unavailable, the automation stops
+            before alert, recovery, cleanup, or custom actions.
           default: []
           selector:
             condition:
@@ -211,8 +214,11 @@ blueprint:
           selector:
             boolean:
         notification_hass_conditions:
-          name: ⚠️ 🔇 Notification Conditions
-          description: Conditions that must be met before sending Home Assistant panel notifications.
+          name: ⚠️ Notification Conditions
+          description: |
+            All conditions must be true before sending Home Assistant panel
+            notifications. Leave empty to always send. A false, unknown, or
+            unavailable condition skips the notification.
           default: []
           selector:
             condition:
@@ -235,8 +241,11 @@ blueprint:
           selector:
             boolean:
         notification_mobile_conditions:
-          name: ⚠️ 🔇 Notification Conditions
-          description: Conditions that must be met before sending mobile notifications.
+          name: ⚠️ Notification Conditions
+          description: |
+            All conditions must be true before sending mobile notifications.
+            Leave empty to always send. A false, unknown, or unavailable
+            condition skips the notification.
           default: []
           selector:
             condition:
@@ -273,10 +282,12 @@ blueprint:
           selector:
             boolean:
         notification_custom_conditions:
-          name: ⚠️ 🔇 Notification Conditions
+          name: ⚠️ Notification Conditions
           description: |
-            Conditions that must be met before sending notifications to other notify targets.
-            Useful for restricting notifications based on modes such as Silent Mode or Do Not Disturb.
+            All conditions must be true before sending notifications to other
+            notify targets. Leave empty to always send. A false, unknown, or
+            unavailable condition skips the notification. For example, require
+            a Do Not Disturb binary sensor to be `off`.
           default: []
           selector:
             condition:

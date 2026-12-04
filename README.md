@@ -25,10 +25,30 @@ entities; leave it disabled to notify each entity separately.
 Alert and recovery notifications can be enabled independently for the Home
 Assistant notification panel, mobile devices, and additional notification
 targets.
-Each notification channel has its own optional notification restrictions,
-which are applied independently to alert and recovery notifications.
-Trigger Conditions are evaluated immediately after any trigger and gate the
-entire automation, including alert, recovery, cleanup, and custom actions.
+Each notification channel has its own optional **Notification Conditions**,
+which are applied independently to alert and recovery notifications. All
+configured conditions must be true for that channel's notification to be sent;
+an empty list always allows it. A false, `unknown`, or `unavailable` condition
+skips the notification.
+Trigger Conditions use the same positive logic and are evaluated immediately
+after any trigger. They gate the entire automation, including alert, recovery,
+cleanup, and custom actions. If a condition is not explicitly true, the
+automation stops.
+
+For example, to suppress notifications while Do Not Disturb is active, add a
+state condition requiring the binary sensor to be explicitly `off`:
+
+```yaml
+condition: state
+entity_id: binary_sensor.do_not_disturb
+state: "off"
+```
+
+Use the same pattern in **Trigger Conditions** for a Maintenance Mode sensor:
+the automation runs only when `binary_sensor.maintenance_mode` is explicitly
+`off`. If either sensor is `on`, `unknown`, or `unavailable`, the corresponding
+condition fails. This fail-closed behavior avoids sending or executing actions
+when the required state cannot be determined.
 Each issue-state entry starts an in-memory episode. The alert delay is handled
 inside that episode; recovery is observed only after the alert has actually
 been sent. If recovery completes before the alert delay, the episode ends with
@@ -51,7 +71,7 @@ not recreate an alert or recovery action.
 ## Inputs
 
 Key options include entity aggregation, alert and recovery messages, separate
-alert and recovery URLs, notification targets and restrictions, repeat timing,
+alert and recovery URLs, notification targets and conditions, repeat timing,
 maximum episode duration, platform options, and custom actions.
 
 ### Template variables
