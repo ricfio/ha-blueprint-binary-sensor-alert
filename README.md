@@ -25,6 +25,10 @@ entities; leave it disabled to notify each entity separately.
 Alert and recovery notifications can be enabled independently for the Home
 Assistant notification panel, mobile devices, and additional notification
 targets.
+Mobile devices and additional notification targets can also be selected
+separately for alerts and recoveries. Leave the event-specific selection empty
+to reuse the corresponding shared list, preserving existing automation
+configurations.
 Each notification channel has its own optional **Notification Conditions**,
 which are applied independently to alert and recovery notifications. All
 configured conditions must be true for that channel's notification to be sent;
@@ -71,7 +75,7 @@ not recreate an alert or recovery action.
 ## Inputs
 
 Key options include entity aggregation, alert and recovery messages, separate
-alert and recovery URLs, notification targets and conditions, repeat timing,
+alert and recovery URLs, event-specific notification targets and conditions, repeat timing,
 maximum episode duration, platform options, and custom actions.
 
 ### Template variables

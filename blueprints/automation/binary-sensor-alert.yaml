@@ -263,6 +263,24 @@ blueprint:
               multiple: true
               filter:
                 - integration: mobile_app
+        notification_mobile_devices_for_alert:
+          name: 📲 Mobile Devices for Alert (Optional Override)
+          description: Optional override for alert notifications. Leave empty to use Mobile Devices.
+          default: []
+          selector:
+            device:
+              multiple: true
+              filter:
+                - integration: mobile_app
+        notification_mobile_devices_for_recovery:
+          name: 📲 Mobile Devices for Recovery (Optional Override)
+          description: Optional override for recovery notifications. Leave empty to use Mobile Devices.
+          default: []
+          selector:
+            device:
+              multiple: true
+              filter:
+                - integration: mobile_app
 
     custom_notifications:
       name: 🟢 7. Custom Notifications
@@ -297,6 +315,22 @@ blueprint:
           description: |
             Additional notify entities, areas or labels, called with notify.send_message.
             Supports title and message only, not cleared automatically.
+          default: {}
+          selector:
+            target:
+              entity:
+                domain: notify
+        notification_custom_targets_for_alert:
+          name: 🔔 Custom Targets for Alert (Optional Override)
+          description: Optional override for alert notifications. Leave empty to use Custom Notification Targets.
+          default: {}
+          selector:
+            target:
+              entity:
+                domain: notify
+        notification_custom_targets_for_recovery:
+          name: 🔔 Custom Targets for Recovery (Optional Override)
+          description: Optional override for recovery notifications. Leave empty to use Custom Notification Targets.
           default: {}
           selector:
             target:
@@ -442,6 +476,28 @@ variables:
     {% endif %}
   recovery_detection_delay: !input recovery_detection_delay
   notification_custom_targets: !input notification_custom_targets
+  mobile_devices_input: !input notification_mobile_devices
+  custom_targets_input: !input notification_custom_targets
+  mobile_devices_for_alert_input: !input notification_mobile_devices_for_alert
+  mobile_devices_for_recovery_input: !input notification_mobile_devices_for_recovery
+  custom_targets_for_alert_input: !input notification_custom_targets_for_alert
+  custom_targets_for_recovery_input: !input notification_custom_targets_for_recovery
+  mobile_devices_for_alert: >-
+    {{ mobile_devices_for_alert_input
+       if mobile_devices_for_alert_input | length > 0
+       else (mobile_devices_input | default([], true)) }}
+  mobile_devices_for_recovery: >-
+    {{ mobile_devices_for_recovery_input
+       if mobile_devices_for_recovery_input | length > 0
+       else (mobile_devices_input | default([], true)) }}
+  custom_targets_for_alert: >-
+    {{ custom_targets_for_alert_input
+       if custom_targets_for_alert_input | length > 0
+       else (custom_targets_input | default({}, true)) }}
+  custom_targets_for_recovery: >-
+    {{ custom_targets_for_recovery_input
+       if custom_targets_for_recovery_input | length > 0
+       else (custom_targets_input | default({}, true)) }}
   recovery_notification_url: !input recovery_notification_url
   alert_notification_title: !input alert_notification_title
   recovery_notification_title_value: !input recovery_notification_title
@@ -549,7 +605,7 @@ actions:
                         - condition: !input notification_mobile_conditions
                       then:
                         - repeat:
-                            for_each: !input notification_mobile_devices
+                            for_each: "{{ mobile_devices_for_alert }}"
                             sequence:
                               - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
                                 continue_on_error: true
@@ -572,12 +628,12 @@ actions:
                         - condition: template
                           value_template: "{{ notification_custom_for_alert }}"
                         - condition: template
-                          value_template: "{{ notification_custom_targets | length > 0 }}"
+                          value_template: "{{ custom_targets_for_alert | length > 0 }}"
                         - condition: !input notification_custom_conditions
                       then:
                         - action: notify.send_message
                           continue_on_error: true
-                          target: !input notification_custom_targets
+                          target: "{{ custom_targets_for_alert }}"
                           data:
                             message: !input alert_notification_message
                             title: "{{ alert_notification_title | default(notification_friendly_name, true) }}"
@@ -659,7 +715,7 @@ actions:
                       - condition: !input notification_mobile_conditions
                     then:
                       - repeat:
-                          for_each: !input notification_mobile_devices
+                          for_each: "{{ mobile_devices_for_recovery }}"
                           sequence:
                             - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
                               continue_on_error: true
@@ -673,12 +729,12 @@ actions:
                   - alias: Other recovery notification
                     if:
                       - condition: template
-                        value_template: "{{ notification_custom_for_recovery and notification_custom_targets | length > 0 }}"
+                        value_template: "{{ notification_custom_for_recovery and custom_targets_for_recovery | length > 0 }}"
                       - condition: !input notification_custom_conditions
                     then:
                       - action: notify.send_message
                         continue_on_error: true
-                        target: !input notification_custom_targets
+                        target: "{{ custom_targets_for_recovery }}"
                         data:
                           message: !input recovery_notification_message
                           title: "{{ recovery_notification_title_value | default(notification_friendly_name, true) }}"
@@ -688,7 +744,7 @@ actions:
                     value_template: "{{ clean_alert_on_recovery and notification_mobile_for_alert }}"
                 then:
                   - repeat:
-                      for_each: !input notification_mobile_devices
+                      for_each: "{{ mobile_devices_for_alert }}"
                       sequence:
                         - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
                           continue_on_error: true

@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- Added separate mobile-device and custom-notification-target selections for
+  alert and recovery events.
+- Empty event-specific selections fall back to the existing shared targets for
+  backward compatibility.
+
 ## [0.4.2] - 2026-12-04
 
 ### Fixed
