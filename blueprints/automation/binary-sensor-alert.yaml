@@ -98,7 +98,7 @@ blueprint:
             `friendly_name`, `alert_trigger_state`, `alert_trigger_area`,
             `issue_time`, `issue_started_at`, and `alert_triggered_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name }} entered the {{ alert_trigger_state }} state in {{ alert_trigger_area }} at {{ issue_time }}."
+          default: "The {{ friendly_name | lower }} entered the {{ alert_trigger_state }} state in {{ alert_trigger_area }} at {{ issue_time }}."
           selector:
             text:
               multiline: true
@@ -183,7 +183,7 @@ blueprint:
             `issue_started_at`, `recovery_time` (`HH:MM`), and
             `recovery_started_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
-          default: "The {{ friendly_name }} recovered from {{ issue_state }} in {{ alert_trigger_area }} at {{ recovery_time }}."
+          default: "The {{ friendly_name | lower }} recovered from {{ issue_state }} in {{ alert_trigger_area }} at {{ recovery_time }}."
           selector:
             text:
               multiline: true
