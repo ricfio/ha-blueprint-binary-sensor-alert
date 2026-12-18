@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Added optional global alert and recovery notification guards, evaluated at
+  delivery time before channel-specific notification conditions.
 - Added separate mobile-device and custom-notification-target selections for
   alert and recovery events.
 - Empty event-specific selections fall back to the existing shared targets for

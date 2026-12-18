@@ -112,6 +112,15 @@ blueprint:
           selector:
             text:
 
+        alert_notification_guard_conditions:
+          name: 🛡️ Alert Notification Guard
+          description: |
+            Global conditions that must be true immediately before any alert
+            notification is sent. Leave empty to always allow alert notifications.
+          default: []
+          selector:
+            condition:
+
         alert_detection_delay:
           name: ⏰ Alert Detection Delay
           description: The amount of time that the device can be in the issue state before an alert is triggered. A zero duration triggers immediately.
@@ -185,6 +194,15 @@ blueprint:
           default: ""
           selector:
             text:
+
+        recovery_notification_guard_conditions:
+          name: 🛡️ Recovery Notification Guard
+          description: |
+            Global conditions that must be true immediately before any recovery
+            notification is sent. Leave empty to always allow recovery notifications.
+          default: []
+          selector:
+            condition:
 
         recovery_detection_delay:
           name: ⏰ Recovery Detection Delay
@@ -586,6 +604,7 @@ actions:
                 - parallel:
                     - alias: Home Assistant Notify
                       if:
+                        - condition: !input alert_notification_guard_conditions
                         - condition: template
                           value_template: "{{ notification_hass_for_alert }}"
                         - condition: !input notification_hass_conditions
@@ -600,6 +619,7 @@ actions:
 
                     - alias: Mobile Devices Notify
                       if:
+                        - condition: !input alert_notification_guard_conditions
                         - condition: template
                           value_template: "{{ notification_mobile_for_alert }}"
                         - condition: !input notification_mobile_conditions
@@ -625,6 +645,7 @@ actions:
 
                     - alias: Other Target Notify
                       if:
+                        - condition: !input alert_notification_guard_conditions
                         - condition: template
                           value_template: "{{ notification_custom_for_alert }}"
                         - condition: template
@@ -699,6 +720,7 @@ actions:
                 parallel:
                   - alias: Home Assistant recovery notification
                     if:
+                      - condition: !input recovery_notification_guard_conditions
                       - condition: template
                         value_template: "{{ notification_hass_for_recovery }}"
                       - condition: !input notification_hass_conditions
@@ -710,6 +732,7 @@ actions:
                           message: !input recovery_notification_message
                   - alias: Mobile recovery notification
                     if:
+                      - condition: !input recovery_notification_guard_conditions
                       - condition: template
                         value_template: "{{ notification_mobile_for_recovery }}"
                       - condition: !input notification_mobile_conditions
@@ -728,6 +751,7 @@ actions:
                                   url: !input recovery_notification_url
                   - alias: Other recovery notification
                     if:
+                      - condition: !input recovery_notification_guard_conditions
                       - condition: template
                         value_template: "{{ notification_custom_for_recovery and custom_targets_for_recovery | length > 0 }}"
                       - condition: !input notification_custom_conditions

@@ -25,6 +25,10 @@ entities; leave it disabled to notify each entity separately.
 Alert and recovery notifications can be enabled independently for the Home
 Assistant notification panel, mobile devices, and additional notification
 targets.
+Optional global alert and recovery notification guards can be used to prevent
+all notification channels from sending unless shared conditions are true at
+the moment of delivery. Channel-specific notification conditions are evaluated
+in addition to these global guards.
 Mobile devices and additional notification targets can also be selected
 separately for alerts and recoveries. Leave the event-specific selection empty
 to reuse the corresponding shared list, preserving existing automation
