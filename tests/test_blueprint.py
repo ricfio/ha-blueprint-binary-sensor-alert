@@ -56,6 +56,11 @@ class BlueprintTest(unittest.TestCase):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
         self.assertIn(
+            'sequence:\n          - variables:\n              friendly_name: "{{ notification_friendly_name }}"\n'
+            '              issue_time: "{{ as_local(as_datetime(issue_started_at)).strftime(\'%H:%M\') }}"',
+            source,
+        )
+        self.assertIn(
             "recovery_started_at: >-\n                {{ expand(trigger_entities)",
             source,
         )
@@ -68,7 +73,7 @@ class BlueprintTest(unittest.TestCase):
         source = BLUEPRINT.read_text(encoding="utf-8")
 
         self.assertNotIn("timestamp_custom('%H:%M', true)", source)
-        self.assertEqual(source.count("as_local(as_datetime("), 3)
+        self.assertEqual(source.count("as_local(as_datetime("), 4)
 
     def test_recovery_is_observed_inside_the_episode(self):
         source = BLUEPRINT.read_text(encoding="utf-8")

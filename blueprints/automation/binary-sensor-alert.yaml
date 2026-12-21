@@ -7,7 +7,7 @@ blueprint:
 
     **Version:** `0.5.0`
   domain: automation
-  author: ricfio
+  author: Riccardo Fiorenza
   homeassistant:
     min_version: "2024.10.0"
   input:
@@ -703,10 +703,8 @@ actions:
                | length == (expand(trigger_entities) | list | length) }}
         sequence:
           - variables:
-              friendly_name: >-
-                {{ friendly_name | default(
-                  state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id,
-                  true) }}
+              friendly_name: "{{ notification_friendly_name }}"
+              issue_time: "{{ as_local(as_datetime(issue_started_at)).strftime('%H:%M') }}"
               alert_trigger_area: "{{ area_name(trigger.entity_id) or 'unknown area' }}"
               recovery_started_at: >-
                 {{ expand(trigger_entities)
