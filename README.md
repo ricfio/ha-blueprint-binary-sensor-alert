@@ -71,10 +71,10 @@ panel recovery notifications remain until manually dismissed.
 Once recovery is detected, the repeat loop is stopped explicitly and cannot
 send further alert repeats for that episode.
 
-The automation uses `restart` mode with an explicit concurrency limit, so a new
-valid trigger interrupts an active episode. Episode state is not persisted: a
-Home Assistant restart or automation reload can interrupt the flow and does
-not recreate an alert or recovery action.
+The automation uses `single` mode with an explicit concurrency limit, so a new
+valid trigger does not interrupt an active episode. Episode state is not
+persisted: a Home Assistant restart or automation reload can interrupt the
+flow and does not recreate an alert or recovery action.
 
 ## Inputs
 
@@ -100,8 +100,9 @@ Alert and recovery title/message templates can use:
   It is retained for custom-template compatibility; use `issue_started_at` or
   `recovery_started_at` when the notification type matters.
 
-The blueprint supplies safe fallbacks for missing names, areas, and timestamps,
-so the default templates do not produce template warnings during recovery.
+The blueprint supplies fallback values for names, areas, and timestamps in its
+built-in templates. Custom templates can use the variables listed above;
+Home Assistant logs can help diagnose warnings about unavailable variables.
 For notification syntax and mobile-specific options, see the [Home Assistant
 Companion App notification documentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/).
 

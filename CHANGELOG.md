@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.1] - 2026-12-21
+
+### Fixed
+
+- Make the friendly name and issue time explicitly available in the recovery
+  notification context.
+
+### Changed
+
+- Lowercase friendly names in the default alert and recovery messages.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added
