@@ -84,8 +84,8 @@ blueprint:
           description: |
             The title of the notification. Leave empty to use `{{ friendly_name }}`.
             Available variables: `friendly_name`,
-            `alert_trigger_state`, `alert_trigger_area`, `issue_time`, `issue_started_at`, and
-            `alert_triggered_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            `alert_trigger_state`, `alert_trigger_area`, `issue_time`, `issue_started_at`,
+            `alert_triggered_at`, and `duration`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
           default: ""
           selector:
@@ -96,7 +96,7 @@ blueprint:
           description: |
             The message of the notification. Available variables:
             `friendly_name`, `alert_trigger_state`, `alert_trigger_area`,
-            `issue_time`, `issue_started_at`, and `alert_triggered_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            `issue_time`, `issue_started_at`, `alert_triggered_at`, and `duration`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
           default: "The {{ friendly_name | lower }} entered the {{ alert_trigger_state }} state in {{ alert_trigger_area }} at {{ issue_time }}."
           selector:
@@ -168,7 +168,7 @@ blueprint:
             The title of the recovery notification. Leave empty to use
             `{{ friendly_name }}`. Available variables:
             `friendly_name`, `issue_state`, `alert_trigger_area`, `issue_time`,
-            `issue_started_at`, `recovery_time`, and `recovery_started_at`.
+            `issue_started_at`, `recovery_time`, `recovery_started_at`, and `duration`.
             See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
           default: ""
@@ -180,8 +180,8 @@ blueprint:
           description: |
             The message of the recovery notification. Available variables:
             `friendly_name`, `issue_state`, `alert_trigger_area`, `issue_time`,
-            `issue_started_at`, `recovery_time` (`HH:MM`), and
-            `recovery_started_at`. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
+            `issue_started_at`, `recovery_time` (`HH:MM`), `recovery_started_at`, and `duration`.
+            See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#template-variables)
             for details.
           default: "The {{ friendly_name | lower }} recovered from {{ issue_state }} in {{ alert_trigger_area }} at {{ recovery_time }}."
           selector:
@@ -474,6 +474,7 @@ variables:
     {{ alert_triggered_at }}
   issue_time: "{{ as_local(as_datetime(issue_started_at)).strftime('%H:%M') }}"
   recovery_time: "{{ as_local(as_datetime(recovery_started_at)).strftime('%H:%M') }}"
+  duration: "{{ now() - as_datetime(issue_started_at) }}"
   friendly_name: >-
     {% if custom_friendly_name != '' %}
       {{ custom_friendly_name }}
@@ -712,6 +713,7 @@ actions:
                    | map('as_timestamp', 0)
                    | max }}
               recovery_time: "{{ as_local(as_datetime(recovery_started_at)).strftime('%H:%M') }}"
+              duration: "{{ as_datetime(recovery_started_at) - as_datetime(issue_started_at) }}"
           - parallel:
               - alias: Recovery notification
                 parallel:

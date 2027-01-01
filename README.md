@@ -94,6 +94,7 @@ Alert and recovery title/message templates can use:
   messages.
 - `issue_time`: issue transition time formatted as `HH:MM`.
 - `recovery_time`: recovery transition time formatted as `HH:MM`.
+- `duration`: elapsed time in the issue state (live duration during alerts, final duration upon recovery).
 - `alert_trigger_state`: the state associated with the alert trigger.
 - `alert_trigger_area`: the entity area, or `unknown area` when no area is assigned.
 - `alert_triggered_at`: the timestamp when the alert episode was triggered.

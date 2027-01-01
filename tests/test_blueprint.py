@@ -42,6 +42,7 @@ class BlueprintTest(unittest.TestCase):
         self.assertIn("alert_trigger_area", source)
         self.assertIn("issue_time", source)
         self.assertIn("recovery_time", source)
+        self.assertIn("duration", source)
         self.assertNotIn("trigger_last_changed", source)
         self.assertNotIn("{{ trigger_state }}", source)
         self.assertNotIn("{{ trigger_area }}", source)
