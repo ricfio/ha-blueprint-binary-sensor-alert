@@ -1,11 +1,12 @@
 blueprint:
   name: Binary Sensor Alert
   description: |
+    **Binary Sensor Alert**
+    Version: `0.6.0`
+
     Notifies one or more targets when a binary sensor or input boolean remains in an issue state for a configurable amount of time.
 
     Configure delayed, repeating, grouped, recovery, Home Assistant, mobile, and custom notifications from the automation editor. See the [README](https://github.com/ricfio/ha-blueprint-binary-sensor-alert#readme) for installation, available template variables, troubleshooting, and notification details. See the [Companion App notification docs](https://companion.home-assistant.io/docs/notifications/notifications-basic/) for mobile notification options.
-
-    **Version:** `0.5.1`
   domain: automation
   author: Riccardo Fiorenza
   homeassistant:

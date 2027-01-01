@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.0] - 2027-01-01
+
+### Added
+
+- Added the `duration` template variable representing elapsed time in the issue state (live duration during alerts, final duration upon recovery).
+
+### Fixed
+
+- Fixed template variable scoping in recovery actions so `recovery_time`, `issue_time`, and `friendly_name` are correctly available without warnings.
+
 ## [0.5.1] - 2026-12-21
 
 ### Fixed
