@@ -65,7 +65,7 @@ class BlueprintTest(unittest.TestCase):
             source,
         )
         self.assertIn(
-            "- variables:\n              recovery_time: \"{{ as_local(as_datetime(recovery_started_at))",
+            "recovery_time: \"{{ as_local(as_datetime(recovery_started_at))",
             source,
         )
 

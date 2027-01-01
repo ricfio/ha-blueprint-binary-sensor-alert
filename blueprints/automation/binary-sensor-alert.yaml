@@ -711,7 +711,6 @@ actions:
                    | map(attribute='last_changed')
                    | map('as_timestamp', 0)
                    | max }}
-          - variables:
               recovery_time: "{{ as_local(as_datetime(recovery_started_at)).strftime('%H:%M') }}"
           - parallel:
               - alias: Recovery notification
